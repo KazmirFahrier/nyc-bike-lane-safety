@@ -8,10 +8,10 @@ Every pull is reconciled before it is written. Row pulls are checked against the
 
 | Source | Dataset | Rows landed | Reconciled against | Pulled |
 |---|---|---|---|---|
-| `bike_counters` | `smn3-rzf9` | 41 | server `count(*)` = 41 | 2026-10-01 |
-| `bike_counts` | `uczf-rk3c` | 65,162 | `daily_counts` = 159,183,214; `intervals` = 6,208,848 | 2026-10-01 |
-| `bike_routes` | `mzxg-pwib` | 29,695 | server `count(*)` = 29,695 | 2026-10-01 |
-| `crashes` | `h9gi-nx95` | 57,353 | server `count(*)` = 57,353 | 2026-10-01 |
+| `bike_counters` | `smn3-rzf9` | 41 | server `count(*)` = 41 | 2026-11-28 |
+| `bike_counts` | `uczf-rk3c` | 65,162 | `daily_counts` = 159,183,214; `intervals` = 6,208,848 | 2026-11-28 |
+| `bike_routes` | `mzxg-pwib` | 29,695 | server `count(*)` = 29,695 | 2026-11-28 |
+| `crashes` | `h9gi-nx95` | 57,346 | server `count(*)` = 57,346 | 2026-11-28 |
 
 ## Tables
 
@@ -118,6 +118,24 @@ Every pull is reconciled before it is written. Row pulls are checked against the
 | `in_common_support` | BOOLEAN |
 | `cem_weight` | DOUBLE |
 
+### `int_matched_corridors_lagged`
+
+`main.int_matched_corridors_lagged` : 14,826 rows
+
+| Column | Type |
+|---|---|
+| `cohort_year` | BIGINT |
+| `unit_id` | VARCHAR |
+| `is_treated_here` | BOOLEAN |
+| `is_eligible_control` | BOOLEAN |
+| `boro_code` | VARCHAR |
+| `injury_bin` | VARCHAR |
+| `pre_injuries` | HUGEINT |
+| `n_treated` | BIGINT |
+| `n_control` | BIGINT |
+| `in_common_support` | BOOLEAN |
+| `cem_weight` | DOUBLE |
+
 ### `int_segment_treatment`
 
 `main.int_segment_treatment` : 297,360 rows
@@ -180,11 +198,11 @@ Every pull is reconciled before it is written. Row pulls are checked against the
 
 ### `stg_crashes`
 
-`main_staging.stg_crashes` : 53,080 rows
+`main_staging.stg_crashes` : 53,074 rows
 
 | Column | Type |
 |---|---|
-| `collision_id` | BIGINT |
+| `collision_id` | VARCHAR |
 | `crash_ts` | TIMESTAMP |
 | `crash_date` | DATE |
 | `crash_year` | BIGINT |
@@ -208,8 +226,8 @@ downstream model can use a row without being able to see what is wrong with it.
 
 | Issue | Scale | Where it is flagged |
 |---|---|---|
-| Crash records with no usable coordinates | 4,273 of 57,353 (7.5%); geocoding rate ranges 86.3% (2016) to 94.8% (2023) | dropped at the spatial join, counted in `spatial_join_qa` |
-| Crashes whose nearest two centerlines disagree on treatment | 3,911 of 29,113 matched (13.4%) | `assignment_contested` |
+| Crash records with no usable coordinates | 4,272 of 57,346 (7.4%); geocoding rate ranges 86.3% (2016) to 94.8% (2023) | dropped at the spatial join, counted in `spatial_join_qa` |
+| Crashes whose nearest two centerlines disagree on treatment | 3,911 of 29,111 matched (13.4%) | `assignment_contested` |
 | "Protected" segments with install dates before 1990 (1894, 1900, 1909) | 403 | `has_suspect_install_date` |
 | Protected segments retired with no successor to date the removal | 134 | `has_undated_removal` |
 | Counter readings with undocumented `status=4` | 1,253,944 of 6,208,848 readings (20.2%) in 2013 through 2024, carrying 24.0% of measured passages | kept as a grouping key, never silently included or excluded |
