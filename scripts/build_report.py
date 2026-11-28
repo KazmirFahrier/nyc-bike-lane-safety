@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from string import Template
 
@@ -11,6 +12,7 @@ import pandas as pd
 
 from nycbike.equity_summary import timing_records
 from nycbike.robustness_report import robustness_markdown
+from nycbike.source_facts import replace_block, source_facts, sources_table
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -48,8 +50,11 @@ def main() -> None:
         timing_rows.append(f"| {group}, Q{r['quintile']} | {r['median_year']:g} | {r['corridors']} |")
     equity = pd.DataFrame(payload['equity'])
     income = equity[equity.kind.eq('income')].set_index('quintile')
+    facts = source_facts(ROOT / 'data/raw')
     values = {
-        'report_date': 'October 1, 2026',
+        **facts,
+        'report_date': facts['pull_date'],
+        'segments': f"{payload['meta']['segments']:,}",
         'corridors': f"{payload['meta']['corridors']:,}",
         'switchers': f"{counts['switcher']:,}",
         'matched': str(int(summary.matched_treated_corridors.iloc[0])),
@@ -77,13 +82,14 @@ def main() -> None:
     (ROOT / 'docs/current_results.md').write_text(
         '# Current results\n\n' + result.replace('](docs/', ']('))
     readme = (ROOT / 'README.md').read_text()
-    start, end = '<!-- RESULTS_START -->', '<!-- RESULTS_END -->'
-    before, rest = readme.split(start, 1)
-    _, after = rest.split(end, 1)
-    (ROOT / 'README.md').write_text(before + start + '\n' + result + end + after)
+    readme = replace_block(readme, 'RESULTS', result)
+    readme = replace_block(readme, 'DATA', sources_table(facts))
+    (ROOT / 'README.md').write_text(readme)
     # Keep the landing page typography while rebuilding its content from results.
     page = ROOT / 'docs/index.html'
     head = page.read_text().split('<body>', 1)[0]
+    head = re.sub(r'analysis of [\d,]+ cyclist-injury crashes',
+                  f"analysis of {facts['crashes']} cyclist-injury crashes", head)
     html_rows = ''.join(f"<tr><td>{label}</td><td>{r['pct']:+.1f}%</td>"
                         f"<td>{r['lo']:+.1f}% to {r['hi']:+.1f}%</td></tr>"
                         for label, r in zip(labels, payload['estimates'], strict=True))
@@ -91,8 +97,8 @@ def main() -> None:
 <p class="eyebrow">Independent analysis of NYC public data</p>
 <h1>Protected bike lanes and cyclist injuries in New York City</h1>
 <p class="stand">What the observational record can tell us, and the assumptions it cannot resolve.</p>
-<div class="byline"><strong>Kazmir Fahrier</strong><span>Corrected {values['report_date']}</span>
-<span>{values['corridors']} corridors, 57,353 crash records, 2013 through 2024</span></div>
+<div class="byline"><strong>Kazmir Fahrier</strong><span>Updated {values['report_date']}</span>
+<span>{values['corridors']} corridors, {facts['crashes']} crash records, 2013 through 2024</span></div>
 <div class="cards">
 <a class="card" href="dashboard/dashboard.html"><span class="card__k">Interactive</span><span class="card__t">Protected Lane Tracker</span><span class="card__d">Injuries, infrastructure, equity and data limitations.</span></a>
 <a class="card" href="brief/brief_web.html"><span class="card__k">Analysis</span><span class="card__t">Read the policy brief</span><span class="card__d">Methods, results and interpretation.</span></a>

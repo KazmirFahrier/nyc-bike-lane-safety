@@ -55,6 +55,7 @@ PostGIS and R are checks, not dependencies of the main build.
 
 ## Data and equity
 
+<!-- DATA_START -->
 Live pulls on October 1, 2026 reconciled:
 
 | Source | Study window quantity | Role |
@@ -64,6 +65,7 @@ Live pulls on October 1, 2026 reconciled:
 | NYC DOT Bicycle Counts | 6,208,848 readings; 159,183,214 passages | Descriptive counter index |
 | NYC DOT Bicycle Counters | 41 site records | Counter geography |
 | Census ACS 2018 through 2022 and TIGER | 2,327 NYC tract records | Neighborhood descriptions |
+<!-- DATA_END -->
 
 Every source pull reconciles row counts or aggregate control totals. Source hashes and receipts are recorded in [the run manifest](analysis/output/run_manifest.json). Raw data are downloaded separately and are not committed.
 

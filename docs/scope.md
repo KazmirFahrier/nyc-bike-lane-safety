@@ -1,6 +1,6 @@
 # Current analysis scope
 
-Updated October 1, 2026. This note describes the implementation used for the corrected analysis.
+Updated November 2026. This note describes the implementation used for the corrected analysis of October 1, 2026 and the robustness checks added since.
 
 ## Question and outcome
 

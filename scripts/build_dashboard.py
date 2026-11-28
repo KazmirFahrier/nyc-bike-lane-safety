@@ -53,8 +53,10 @@ def main() -> None:
     tpl = (D / "template.html").read_text()
     data = (D / "data.json").read_text()
     assert "/*DATA*/" in tpl, "template lost its data placeholder"
-    html = tpl.replace("/*DATA*/", data).replace("/*CORRIDOR_COUNT*/",
-        f"{json.loads(data)['meta']['corridors']:,}")
+    meta = json.loads(data)["meta"]
+    html = (tpl.replace("/*DATA*/", data)
+            .replace("/*CORRIDOR_COUNT*/", f"{meta['corridors']:,}")
+            .replace("/*CRASH_COUNT*/", f"{meta['crashes']:,}"))
 
     html = _to_ascii(html)
 

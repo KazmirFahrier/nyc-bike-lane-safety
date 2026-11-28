@@ -51,11 +51,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.head_ref || github.ref_name }}
+          # Full history: the run manifest records the merge base with main.
+          fetch-depth: 0
 
-      - name: System libraries for the brief (Pandoc, Pango)
+      - name: System libraries (Pandoc and Pango for the brief, R for the cross-check)
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q pandoc libpango-1.0-0 libpangoft2-1.0-0 fonts-dejavu-core
+          sudo apt-get install -y -q pandoc libpango-1.0-0 libpangoft2-1.0-0 fonts-dejavu-core \
+            r-base-core r-cran-data.table r-cran-mass r-cran-ggplot2
 
       - name: Install uv
         uses: astral-sh/setup-uv@v5
@@ -104,6 +107,15 @@ jobs:
 
       - name: Unit tests
         run: .venv/bin/pytest tests/ -q --junitxml=logs/unit_tests.xml
+
+      - name: Independent R implementation of the group and time estimates
+        run: Rscript analysis/did_validation.R
+
+      - name: Independent PostGIS build of the corridor partition
+        run: make postgis-up postgis-corridors
+
+      - name: Record sources, versions, hashes and validation results
+        run: .venv/bin/python scripts/record_run.py
 
       - name: Check the publication against the model outputs
         run: .venv/bin/python scripts/validate_publication.py

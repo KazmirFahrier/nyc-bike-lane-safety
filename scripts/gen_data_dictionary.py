@@ -23,8 +23,8 @@ downstream model can use a row without being able to see what is wrong with it.
 
 | Issue | Scale | Where it is flagged |
 |---|---|---|
-| Crash records with no usable coordinates | 4,273 of 57,353 (7.5%); geocoding rate ranges 86.3% (2016) to 94.8% (2023) | dropped at the spatial join, counted in `spatial_join_qa` |
-| Crashes whose nearest two centerlines disagree on treatment | 3,911 of 29,113 matched (13.4%) | `assignment_contested` |
+| Crash records with no usable coordinates | {UNUSABLE_COORDS} | dropped at the spatial join, counted in `spatial_join_qa` |
+| Crashes whose nearest two centerlines disagree on treatment | {CONTESTED} | `assignment_contested` |
 | "Protected" segments with install dates before 1990 (1894, 1900, 1909) | 403 | `has_suspect_install_date` |
 | Protected segments retired with no successor to date the removal | {UNDATED_SEGMENTS} | `has_undated_removal` |
 | Counter readings with undocumented `status=4` | 1,253,944 of 6,208,848 readings (20.2%) in 2013 through 2024, carrying 24.0% of measured passages | kept as a grouping key, never silently included or excluded |
@@ -32,6 +32,27 @@ downstream model can use a row without being able to see what is wrong with it.
 | Two bridges instrumented twice under different ids | Manhattan Bridge (100047029/100062893) identical on 2,338 days; Brooklyn Bridge (300020241/300020904) | `duplicate_counter_ids` var |
 | No ridership measurement for 2013 | 262 usable site-days citywide, no site clearing 50 | `has_exposure` |
 """
+
+
+def spatial_quality() -> tuple[str, str]:
+    """The two spatial-join rows, computed from this run's crashes and QA counts."""
+    import pandas as pd
+
+    from nycbike.spatial_join import NYC_BBOX
+
+    qa = pd.read_parquet(config.DATA_INTERIM / "spatial_join_qa.parquet").iloc[0]
+    total, usable = int(qa["crashes_total"]), int(qa["geocoded_usable"])
+    df = pd.read_parquet(config.DATA_RAW / "crashes_cyclist.parquet",
+                         columns=["crash_date", "latitude", "longitude"])
+    lat = pd.to_numeric(df["latitude"], errors="coerce")
+    lon = pd.to_numeric(df["longitude"], errors="coerce")
+    ok = lat.between(*NYC_BBOX["lat"]) & lon.between(*NYC_BBOX["lon"])
+    rate = ok.groupby(pd.to_datetime(df["crash_date"]).dt.year).mean()
+    unusable = (f"{total - usable:,} of {total:,} ({100 * (total - usable) / total:.1f}%); "
+                f"geocoding rate ranges {100 * rate.min():.1f}% ({rate.idxmin()}) "
+                f"to {100 * rate.max():.1f}% ({rate.idxmax()})")
+    matched, contested = int(qa["crashes_matched"]), int(qa["contested_treatment"])
+    return unusable, f"{contested:,} of {matched:,} matched ({100 * contested / matched:.1f}%)"
 
 
 def main() -> None:
@@ -82,7 +103,9 @@ def main() -> None:
         w("")
 
     undated = con.execute("select count(distinct segmentid) from main.int_segment_treatment where has_undated_removal").fetchone()[0]
-    w(QUALITY_TABLE.replace("{UNDATED_SEGMENTS}", f"{undated:,}"))
+    unusable, contested = spatial_quality()
+    w(QUALITY_TABLE.replace("{UNDATED_SEGMENTS}", f"{undated:,}")
+      .replace("{UNUSABLE_COORDS}", unusable).replace("{CONTESTED}", contested))
     (ROOT / "docs" / "data_dictionary.md").write_text("\n".join(out))
     print(f"wrote docs/data_dictionary.md ({len(out)} lines)")
 
