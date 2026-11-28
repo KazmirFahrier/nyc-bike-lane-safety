@@ -10,9 +10,9 @@ DIAG = {"pretrend_joint_supt_pvalue": 0.2, "pretrend_mean_pvalue": 0.1,
         "event_study_supt_critical_value": 2.71}
 
 
-def _row(sample, base, pct, lo, hi, mde=40.0, treated=100):
+def _row(sample, base, pct, lo, hi, mde=40.0, treated=100, controls=1500):
     return {"sample": sample, "base": base, "pct": pct, "pct_lo": lo, "pct_hi": hi,
-            "mde_pct": mde, "treated_corridors": treated}
+            "mde_pct": mde, "treated_corridors": treated, "control_corridors": controls}
 
 
 def _frame(checks):
@@ -64,4 +64,4 @@ def test_table_has_one_row_per_estimate_in_a_fixed_order():
     assert [ln.split(" | ")[0] for ln in lines] == [
         "| Primary matched design", "| Primary matched design",
         "| Installation year left out", "| Matched on injuries five to three years before"]
-    assert "| +12.0% | +2.0% to +22.0% | ±40.0% | 350 |" in md
+    assert "| +12.0% | +2.0% to +22.0% | ±40.0% | 350 | 1,500 |" in md

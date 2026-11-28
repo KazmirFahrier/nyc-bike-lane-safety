@@ -21,14 +21,16 @@ BASE_LABELS = {
 
 
 def robustness_table(robust: pd.DataFrame) -> str:
-    rows = ["| Check | Baseline | Change | 95% interval | Smallest detectable change | Treated corridors |",
-            "|---|---|---:|---:|---:|---:|"]
+    rows = ["| Check | Baseline | Change | 95% interval | Smallest detectable change "
+            "| Treated corridors | Comparison corridors |",
+            "|---|---|---:|---:|---:|---:|---:|"]
     for sample, label in SAMPLE_LABELS.items():
         for _, r in robust[robust["sample"] == sample].iterrows():
             rows.append(
                 f"| {label} | {BASE_LABELS[r['base']]} | {r['pct']:+.1f}% | "
                 f"{r['pct_lo']:+.1f}% to {r['pct_hi']:+.1f}% | "
-                f"±{r['mde_pct']:.1f}% | {int(r['treated_corridors'])} |")
+                f"±{r['mde_pct']:.1f}% | {int(r['treated_corridors']):,} | "
+                f"{int(r['control_corridors']):,} |")
     return "\n".join(rows)
 
 

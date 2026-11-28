@@ -290,6 +290,11 @@ def test_robustness_rows_report_both_baselines_and_power(two_cohort_panel, two_c
     assert np.allclose(rows.pct, 100 * rows.att / rows.baseline_rate)
     assert np.allclose(rows.mde_pct, 100 * 2.8016 * rows.se / rows.baseline_rate, rtol=1e-3)
     assert rows.treated_corridors.eq(2).all() and rows.control_corridors.eq(2).all()
+    # A treated corridor whose stratum has no comparison corridor is not counted.
+    lonely = two_cohort_matched.copy()
+    lonely.loc[lonely.corridor_id.eq("T2"), "injury_bin"] = "13+"
+    alone = pd.DataFrame(did.robustness_rows("primary", panel, lonely, n_boot=50))
+    assert alone.treated_corridors.eq(1).all()
     donut = pd.DataFrame(did.robustness_rows("donut", panel, two_cohort_matched,
                                              n_boot=200, donut=True))
     assert not np.allclose(donut.att, rows.att)

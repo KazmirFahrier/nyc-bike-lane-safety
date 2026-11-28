@@ -385,7 +385,12 @@ def robustness_rows(label: str, panel: pd.DataFrame, matched: pd.DataFrame,
         d = draws["donut" if donut else "overall"][spec]
         if np.isnan(d).all():
             continue
-        est = aggregate_overall(gt, post_from=1 if donut else 0)
+        post_from = 1 if donut else 0
+        est = aggregate_overall(gt, post_from=post_from)
+        # Treated corridors that still have a comparison corridor in their
+        # stratum in the first averaged year. Removing comparison corridors can
+        # leave treated ones unsupported, and those drop out of the estimate.
+        supported = int(gt.loc[gt["event_time"] == post_from, "n_treated"].sum())
         se = float(np.nanstd(d, ddof=1))
         lo, hi = np.nanpercentile(d, [2.5, 97.5])
         rows.append({
@@ -393,8 +398,7 @@ def robustness_rows(label: str, panel: pd.DataFrame, matched: pd.DataFrame,
             "se": se, "baseline_rate": base, "pct": 100 * est / base,
             "pct_lo": 100 * lo / base, "pct_hi": 100 * hi / base,
             "mde_pct": 100 * minimum_detectable_effect(se) / base,
-            "treated_corridors": int(matched.loc[matched["is_treated_here"],
-                                                 "corridor_id"].nunique()),
+            "treated_corridors": supported,
             "control_corridors": int(matched.loc[~matched["is_treated_here"],
                                                  "corridor_id"].nunique()),
             "n_boot": n_boot,

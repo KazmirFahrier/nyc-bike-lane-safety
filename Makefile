@@ -43,7 +43,10 @@ postgis-up:  ## start the PostGIS container
 	docker run -d --name nycbike-postgis \
 	  -e POSTGRES_PASSWORD=nycbike -e POSTGRES_USER=nycbike -e POSTGRES_DB=nycbike \
 	  -p 25432:5432 postgis/postgis:16-3.4 || docker start nycbike-postgis
-	@until docker exec nycbike-postgis pg_isready -U nycbike >/dev/null 2>&1; do sleep 1; done
+	@# Over TCP, not the socket: the image's first-run setup uses a temporary
+	@# server that answers on the socket only. Creating the extension against
+	@# that one races the image's own setup and can stop the container.
+	@until docker exec nycbike-postgis pg_isready -h 127.0.0.1 -U nycbike >/dev/null 2>&1; do sleep 1; done
 	@docker exec nycbike-postgis psql -U nycbike -d nycbike -c "CREATE EXTENSION IF NOT EXISTS postgis;"
 
 postgis-corridors:  ## build corridors in PostGIS and verify against the DuckDB build
