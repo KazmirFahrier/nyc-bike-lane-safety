@@ -11,8 +11,8 @@ import pandas as pd
 SAMPLE_LABELS = {
     "primary": "Primary matched design",
     "donut_install_year": "Installation year left out",
-    "no_nearby_controls": "Comparison corridors near a new lane removed",
-    "lagged_match": "Matched on injuries five to three years before",
+    "no_nearby_controls": "Nearby comparison corridors removed",
+    "lagged_match": "Matched on years five to three before",
 }
 BASE_LABELS = {
     "last_pre_year": "last preyear",
@@ -51,8 +51,9 @@ def robustness_sentences(robust: pd.DataFrame, diagnostics: dict) -> str:
     elif not signs.any():
         first += " Every point estimate is positive."
     else:
-        first += (f" {int(signs.sum())} point estimates are negative and "
-                  f"{int((~signs).sum())} are positive.")
+        neg, pos = int(signs.sum()), int((~signs).sum())
+        first += (f" Of the point estimates, {neg} {'is' if neg == 1 else 'are'} negative "
+                  f"and {pos} {'is' if pos == 1 else 'are'} positive.")
 
     primary = robust[robust["sample"] == "primary"].set_index("base")
     power = ""

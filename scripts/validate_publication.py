@@ -26,6 +26,14 @@ def main() -> None:
                 [r.coef, r.coef - 1.96 * r.se, r.coef + 1.96 * r.se]]
     assert expected == [data['estimates'][2][c] for c in ['pct', 'lo', 'hi']]
     equity = pd.read_csv(ROOT / 'analysis/output/equity_corridors.csv')
+    # The equity file and the corridor extract must describe the same corridors.
+    # Corridor ids are labels within a street; outputs built from two different
+    # corridor builds share ids while meaning different stretches of road.
+    extract = pd.read_csv(ROOT / 'data/tableau/corridors.csv')
+    both = equity.merge(extract, on='corridor_id', suffixes=('_equity', '_extract'))
+    assert len(both) == len(equity), 'equity corridors missing from the corridor extract'
+    assert (both.n_segments_equity == both.n_segments_extract).all(), 'corridor sizes disagree'
+    assert (both.cyclist_injured == both.injuries).all(), 'corridor injury totals disagree'
     assert data['timing'] == timing_records(equity)
     html = (ROOT / 'docs/dashboard/dashboard.html').read_text()
     assert json.dumps(data, separators=(',', ':')) in html

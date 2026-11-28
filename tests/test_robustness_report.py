@@ -29,7 +29,7 @@ def test_counts_intervals_that_include_zero_and_reports_signs():
         _row("lagged_match", "early_pre_window", 5.0, -9.0, 19.0),
     ]), DIAG)
     assert "2 of the 3 alternative estimates have intervals that include zero." in text
-    assert "1 point estimates are negative and 2 are positive." in text
+    assert "Of the point estimates, 1 is negative and 2 are positive." in text
 
 
 def test_unanimous_results_are_stated_without_a_fraction():
@@ -63,5 +63,5 @@ def test_table_has_one_row_per_estimate_in_a_fixed_order():
     lines = [ln for ln in md.splitlines() if ln.startswith("| ") and "Check" not in ln]
     assert [ln.split(" | ")[0] for ln in lines] == [
         "| Primary matched design", "| Primary matched design",
-        "| Installation year left out", "| Matched on injuries five to three years before"]
+        "| Installation year left out", "| Matched on years five to three before"]
     assert "| +12.0% | +2.0% to +22.0% | ±40.0% | 350 | 1,500 |" in md
