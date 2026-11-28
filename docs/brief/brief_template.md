@@ -22,7 +22,15 @@ The earlier four year baseline no longer reverses the sign of the primary estima
 
 For the staggered adoption rows, percentages divide an additive injury difference by the treated sample's mean preperiod injury rate. They are not model coefficients for percentage effects. Poisson percentages instead transform the treatment coefficient as exp(coefficient) minus one. Their magnitudes are not directly comparable causal estimands.
 
-![Group and time estimates relative to the last year before installation, with pointwise 95% corridor bootstrap intervals. Cohort composition changes with event time; these are not simultaneous confidence bands.](../../analysis/output/event_study.png)
+![Group and time estimates relative to the last year before installation. Shaded areas are pointwise 95% corridor bootstrap intervals; dotted lines are a 95% band for the whole path. Cohort composition changes with event time.](../../analysis/output/event_study.png)
+
+## Robustness checks
+
+Three alternative choices were rerun with the same corridor bootstrap. The first leaves the installation year out of the average, because a lane is absent for part of that year. The second removes comparison corridors within 1,000 feet of another corridor's new lane, where riders and drivers may have rerouted. The third matches on injuries five to three years before installation instead of the three years immediately before.
+
+$robustness
+
+Smallest detectable change is the true effect the design would find with 80% power in a two sided 5% test. These checks vary analytic choices. They do not supply the missing ridership measurements or make installation timing random.
 
 ## Why interpretation remains limited
 

@@ -59,6 +59,17 @@ models:
       - name: link_growth
         description: Year-over-year ridership growth on the common sites. Null in the base year.
 
+  - name: int_matched_corridors_lagged
+    description: >
+      Matching-window sensitivity for the primary design: the same coarsened
+      exact matching as int_matched_corridors, on injuries in years g-5 to g-3
+      rather than g-3 to g-1.
+    columns:
+      - name: unit_id
+        tests: [not_null]
+      - name: cohort_year
+        tests: [not_null]
+
   - name: fct_corridor_year_panel
     description: >
       The primary analysis panel. One row per corridor per year, where a

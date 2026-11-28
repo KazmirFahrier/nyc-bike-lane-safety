@@ -18,6 +18,10 @@ The staggered adoption analysis uses weighted group and time comparisons. Matchi
 
 Poisson models include corridor and year fixed effects and corridor clustered standard errors. The common support specification restricts the sample and uses no regression weights. Pooled negative binomial results are descriptive associations. The TWFE comparison is an unweighted regression on the union of matched units and is not the same estimand as the group and time analysis.
 
+## Robustness checks
+
+Added November 2026. Three alternatives are estimated with the same bootstrap: the average without the installation year, the design without comparison corridors within 1,000 ft of another corridor's new lane, and matching on injuries five to three years before installation. Each estimate reports the smallest change detectable with 80% power. The event study carries a sup-t band for the whole path alongside pointwise intervals, and a joint test of all pre-installation estimates accompanies the test on their mean. See robustness.md.
+
 ## Exposure and equity
 
 The automated counter index is a citywide proxy. Year fixed effects absorb it. No specification corrects for different ridership changes on treated streets. Growth at the selected counter sites does not establish growth in all NYC cycling.

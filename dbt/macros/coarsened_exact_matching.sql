@@ -8,8 +8,14 @@
     panel_relation : the ref() of the panel to match within
     unit_col       : 'corridor_id' or 'segmentid'
     first_cohort   : earliest cohort year with a full pre-window
+    pre_start      : first matching year, counted back from the cohort year
+    pre_end        : last matching year, counted back from the cohort year
+
+  The default window is the three years before installation. The lagged design
+  passes 5 and 3, so the matching years stop two years before installation and
+  do not include the years in which a pre-installation injury peak would sit.
 #}
-{% macro coarsened_exact_matching(panel_relation, unit_col, first_cohort) %}
+{% macro coarsened_exact_matching(panel_relation, unit_col, first_cohort, pre_start=3, pre_end=1) %}
 
 with panel as (
     select * from {{ panel_relation }}
@@ -37,7 +43,7 @@ pre as (
         count(*)                                                as pre_years
     from cohorts c
     join panel p
-      on p.panel_year between c.cohort_year - 3 and c.cohort_year - 1
+      on p.panel_year between c.cohort_year - {{ pre_start }} and c.cohort_year - {{ pre_end }}
     group by 1, 2
 ),
 

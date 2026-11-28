@@ -10,6 +10,7 @@ import duckdb
 import pandas as pd
 
 from nycbike.equity_summary import timing_records
+from nycbike.robustness_report import robustness_markdown
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -34,6 +35,11 @@ def main() -> None:
     for label, r in zip(labels, payload['estimates'], strict=True):
         rows.append(f"| {label} | {r['pct']:+.1f}% | {r['lo']:+.1f}% to {r['hi']:+.1f}% |")
     table = '\n'.join(rows)
+    robust = pd.read_csv(ROOT / 'analysis/output/robustness.csv')
+    if robust.n_boot.min() < 1000:
+        raise ValueError('Robustness intervals need at least 1000 bootstrap draws')
+    diagnostics = json.loads((ROOT / 'analysis/output/diagnostics.json').read_text())
+    robustness = robustness_markdown(robust, diagnostics)
     cor = pd.read_csv(ROOT / 'analysis/output/equity_corridors.csv')
     timing_rows = ['| Corridor demographic group | Median installation year | Corridors |',
                    '|---|---:|---:|']
@@ -48,6 +54,7 @@ def main() -> None:
         'switchers': f"{counts['switcher']:,}",
         'matched': str(int(summary.matched_treated_corridors.iloc[0])),
         'estimates': table,
+        'robustness': robustness,
         'timing_table': '\n'.join(timing_rows),
         'rich_miles': f"{income.loc[5, 'miles_per_10k']:.2f}",
         'middle_miles': f"{income.loc[3, 'miles_per_10k']:.2f}",
@@ -63,8 +70,12 @@ def main() -> None:
               "with complete baseline windows and dated treatment histories.\n\n" + table + '\n\n'
               'The staggered adoption intervals include zero. The common support Poisson interval '
               'is above zero, but neither design establishes a credible causal safety effect. '
-              'These are injury count estimates, not risk per cyclist.\n')
-    (ROOT / 'docs/current_results.md').write_text('# Current results\n\n' + result)
+              'These are injury count estimates, not risk per cyclist.\n\n'
+              '### Robustness checks\n\n' + robustness + '\n\n'
+              'Smallest detectable change is the true effect the design would find with 80% '
+              'power at the 5% level. [What each check does](docs/robustness.md).\n')
+    (ROOT / 'docs/current_results.md').write_text(
+        '# Current results\n\n' + result.replace('](docs/', ']('))
     readme = (ROOT / 'README.md').read_text()
     start, end = '<!-- RESULTS_START -->', '<!-- RESULTS_END -->'
     before, rest = readme.split(start, 1)

@@ -34,7 +34,19 @@ def main() -> None:
         for estimate in data['estimates']:
             assert f"{estimate['pct']:+.1f}%" in text, (file, estimate)
         assert '55%' not in text and 'one part in a quadrillion' not in text
-    print('Publication estimates, baseline, timing groups and inlined data agree')
+    robust = pd.read_csv(ROOT / 'analysis/output/robustness.csv')
+    primary = robust[robust['sample'].eq('primary')].set_index('base')
+    # The robustness table restates the headline rows; they must be the same numbers.
+    for base, spec in [('last_pre_year', 'cs_did_base_last_pre_year'),
+                       ('early_pre_window', 'cs_did_base_early_window')]:
+        assert np.allclose(primary.loc[base, ['att', 'ci_lo', 'ci_hi']].astype(float),
+                           did.loc[spec, ['att', 'ci_lo', 'ci_hi']].astype(float)), base
+    for file in ['README.md', 'docs/current_results.md', 'docs/brief/brief.md']:
+        text = (ROOT / file).read_text()
+        for r in robust.itertuples():
+            cell = f"| {r.pct:+.1f}% | {r.pct_lo:+.1f}% to {r.pct_hi:+.1f}% | ±{r.mde_pct:.1f}% |"
+            assert cell in text, (file, r.sample, r.base)
+    print('Publication estimates, robustness rows, baseline, timing groups and inlined data agree')
 
 
 if __name__ == '__main__':

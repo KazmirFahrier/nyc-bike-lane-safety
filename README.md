@@ -1,8 +1,15 @@
 # Protected bike lanes and cyclist injuries in New York City
 
-An independent analysis of recorded cyclist injuries, bike infrastructure and neighborhood provision from 2013 through 2024. It combines Python, SQL, dbt, DuckDB, PostGIS, R and public NYC and Census data.
+[![CI](https://github.com/KazmirFahrier/nyc-bike-lane-safety/actions/workflows/ci.yml/badge.svg)](https://github.com/KazmirFahrier/nyc-bike-lane-safety/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**Question.** Did recorded cyclist injuries fall on New York City streets after a protected bike lane was installed, compared with similar streets that did not get one?
+
+**Answer.** The public record cannot say. Across 2013 through 2024 the estimates change sign with the specification, most intervals include zero, and the design could only detect very large effects. Injuries are counted per street, not per rider, because ridership on individual streets is not measured. This repository shows why the question stays open and how each number was checked.
 
 [Interactive dashboard and policy brief](https://kazmirfahrier.github.io/nyc-bike-lane-safety/)
+
+![Injury differences between treated and matched comparison corridors by year relative to installation](analysis/output/event_study.png)
 
 Independent analysis by Kazmir Fahrier. Not affiliated with, commissioned by, or endorsed by NYC DOT or any government agency. Findings and errors are my own.
 
@@ -20,23 +27,31 @@ The corrected panel contains **2,244 corridors**, including **523** first treate
 The staggered adoption intervals include zero. The common support Poisson interval is above zero, but neither design establishes a credible causal safety effect. These are injury count estimates, not risk per cyclist.
 <!-- RESULTS_END -->
 
-The original sign reversal narrative has been withdrawn. This analysis does not establish why DOT selected a corridor, whether protected lanes cause harm, or whether they improve safety per cyclist. Local ridership is unobserved.
+The staggered adoption rows and the Poisson row are different estimands on different samples, so their opposite signs are a finding about sensitivity, not two measurements of one effect. [How to read them](docs/robustness.md#how-to-read-the-three-headline-numbers).
 
-## October 2026 correction
-
-[What changed, why it mattered and how it was verified](docs/corrections.md)
-
-The correction preserves annual lane removals, separates different treatment histories, repairs support and weighting as controls become treated, uses complete baseline windows, removes a redundant citywide exposure offset, aligns equity groupings and regenerates the full publication together.
-
-The correction record compares old and current estimates and identifies remaining limits. [Current scope](docs/scope.md) describes the implemented design.
+This analysis does not establish why DOT selected a corridor, whether protected lanes cause harm, or whether they improve safety per cyclist.
 
 ## Method
 
-The primary analysis uses staggered adoption group and time comparisons on an absorbing treatment sample. Matching uses borough and injury counts in the three years before installation. Cohorts begin in 2018 to give both baseline specifications complete observations. Never treated and not yet treated controls are eligible; support and control weights are recalculated at each comparison year. Inference uses 1,000 corridor block bootstrap draws with a fixed seed and pointwise intervals.
+The primary analysis uses staggered adoption group and time comparisons on an absorbing treatment sample. Matching uses borough and injury counts in the three years before installation. Cohorts begin in 2018 to give both baseline specifications complete observations. Never treated and not yet treated controls are eligible; support and control weights are recalculated at each comparison year. Inference uses 1,000 corridor block bootstrap draws with a fixed seed. The event study reports pointwise intervals and a sup-t band for the whole path.
+
+Three robustness checks rerun that design: without the installation year, without comparison corridors within 1,000 ft of another corridor's new lane, and with matching on injuries five to three years before installation. Each estimate carries the smallest change detectable with 80% power. [What each check does](docs/robustness.md).
 
 The count models use annual recorded treatment, exclude undated removals and report corridor and year fixed effects Poisson associations. The common support specification is an unweighted sample restriction, not a collapse of different cohort weights. A pooled negative binomial association and unweighted TWFE comparison are supplementary.
 
 The citywide counter index is descriptive. It is absorbed by year effects and cannot adjust different ridership growth on treated streets. These models estimate recorded injury counts, not risk per rider.
+
+## Why each tool
+
+| Tool | Job here |
+|---|---|
+| Python | Ingestion with reconciled row counts, spatial joins, estimators, figures |
+| dbt on DuckDB | The warehouse: typed staging, treatment histories, matching, panels, and the data tests that guard them. No server to run |
+| SQL | Matching and panel construction, in one macro shared by the corridor and segment designs |
+| PostGIS | An independent rebuild of the corridor partition, compared segment by segment with the Python build |
+| R | An independent implementation of the group and time estimates, compared cell by cell with Python |
+
+PostGIS and R are checks, not dependencies of the main build.
 
 ## Data and equity
 
@@ -70,20 +85,28 @@ Rscript analysis/did_validation.R
 
 A free Socrata app token can be placed in `.env` to reduce throttling; it is optional. Census ingestion uses public summary files and needs no API key.
 
-The main build includes both the staggered adoption estimator and count models. It also regenerates figures, the dashboard, the landing page, the web brief and PDF. The report builder refuses bootstrap smoke outputs with fewer than 1,000 draws. PDF and web content are generated from [one report template](docs/brief/brief_template.md).
+The main build includes the staggered adoption estimator, its robustness checks and the count models. It also regenerates figures, the dashboard, the landing page, the web brief and PDF. The report builder refuses bootstrap smoke outputs with fewer than 1,000 draws. PDF and web content are generated from [one report template](docs/brief/brief_template.md).
 
 Run `bash scripts/clean_room.sh` for a fresh checkout reproduction. Upstream backfills can change results; receipts distinguish source changes from computational differences.
 
+The same build runs on GitHub's runners with no local machine: add the `reproduce` label to a pull request, or run the [Reproduce workflow](.github/workflows/reproduce.yml) by hand. It pulls the sources, rebuilds the warehouse, runs every estimator and test, reports any difference from the committed numbers, and on a pull request commits the regenerated outputs to the branch.
+
 ## Validation and limits
 
-CI checks lint, Python unit tests and dbt parsing. The local correction run additionally rebuilt the warehouse from live sources, ran all data tests and compared independent implementations. The correction note gives exact results and separates numerical verification from causal identification.
+CI checks lint, Python unit tests and dbt parsing. The Reproduce workflow additionally rebuilds the warehouse from live sources and runs all data tests. The [correction record](docs/corrections.md) gives the October 2026 results and separates numerical verification from causal identification.
 
-The design still depends on parallel trends, reconstructed annual treatment dates, reported and geocoded injuries, incomplete counter coverage and ecological demographics. Installation year effects combine untreated and treated months. Event time averages can contain different cohorts. Poisson separation changes its sample. Passing tests does not validate these assumptions.
+The design still depends on parallel trends, reconstructed annual treatment dates, reported and geocoded injuries, incomplete counter coverage and ecological demographics. Event time averages can contain different cohorts. Poisson separation changes its sample. The robustness checks vary analytic choices; they do not supply ridership or make installation timing random. Passing tests does not validate these assumptions.
+
+## October 2026 correction
+
+[What changed, why it mattered and how it was verified](docs/corrections.md)
+
+The original sign reversal narrative has been withdrawn. The correction preserves annual lane removals, separates different treatment histories, repairs support and weighting as controls become treated, uses complete baseline windows, removes a redundant citywide exposure offset, aligns equity groupings and regenerates the full publication together. [Current scope](docs/scope.md) describes the implemented design.
 
 ## Repository
 
-`src/nycbike/` contains ingestion and spatial construction. `dbt/` builds and tests the warehouse. `analysis/` estimates models and produces figures. `scripts/` builds the publications. `docs/` contains scope, corrections, the dashboard and brief. `tests/` exercises known computational failure modes.
+`src/nycbike/` contains ingestion and spatial construction. `dbt/` builds and tests the warehouse. `analysis/` estimates models and produces figures. `scripts/` builds the publications. `docs/` contains scope, corrections, robustness notes, the dashboard and brief. `tests/` exercises known computational failure modes.
 
 ## License
 
-Code MIT. Data remain under the terms of the City of New York and Census Bureau.
+Code is released under the [MIT License](LICENSE). Data remain under the terms of the City of New York and Census Bureau.

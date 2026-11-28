@@ -48,6 +48,12 @@ from .logging_setup import setup
 # bridging genuinely separate stretches of a street.
 ENDPOINT_TOLERANCE_FT = 10.0
 
+# A comparison corridor this close to a lane installed during the study window
+# is not an untouched comparison: riders reroute onto the new lane and drivers
+# reroute off it. Manhattan avenues are roughly 750 to 920 ft apart, so 1,000 ft
+# reaches the next parallel avenue and the cross streets feeding the lane.
+SPILLOVER_BUFFER_FT = 1000.0
+
 
 def _endpoints(geom):
     """First and last coordinate of a (multi)linestring."""
@@ -96,6 +102,26 @@ def components_within_tolerance(geoms: gpd.GeoSeries, tolerance: float = ENDPOIN
         rank = {label: i for i, label in enumerate(sorted(minimum, key=minimum.get))}
         labels = np.array([rank[label] for label in labels])
     return labels
+
+
+def spillover_flags(gdf: gpd.GeoDataFrame, buffer_ft: float = SPILLOVER_BUFFER_FT) -> pd.DataFrame:
+    """Flag corridors within `buffer_ft` of a different corridor's new lane.
+
+    `gdf` has one row per segment with `corridor_id`, `treatment_cohort` and a
+    projected geometry in feet. A corridor is flagged when any of its segments
+    lies within the buffer of a segment belonging to another corridor that
+    first received a protected lane during the study window. A corridor is
+    never flagged by its own segments. Returns one row per corridor.
+    """
+    ids = sorted(gdf["corridor_id"].unique())
+    new_lanes = gdf[gdf["treatment_cohort"] == "switcher"]
+    near: set = set()
+    if len(new_lanes) and len(gdf):
+        hits = new_lanes.sindex.query(gdf.geometry.buffer(buffer_ft), predicate="intersects")
+        a = gdf["corridor_id"].to_numpy()[hits[0]]
+        b = new_lanes["corridor_id"].to_numpy()[hits[1]]
+        near = set(a[a != b])
+    return pd.DataFrame({"corridor_id": ids, "near_protected": [c in near for c in ids]})
 
 
 def build_corridors() -> gpd.GeoDataFrame:
@@ -186,6 +212,11 @@ def build_corridors() -> gpd.GeoDataFrame:
     path = config.DATA_INTERIM / "segment_corridors.parquet"
     out.to_parquet(path, index=False)
     log.info("wrote %s", path.name)
+
+    flags = spillover_flags(gdf)
+    flags.to_parquet(config.DATA_INTERIM / "corridor_spillover.parquet", index=False)
+    log.info("corridors within %.0f ft of another corridor's new lane: %s of %s",
+             SPILLOVER_BUFFER_FT, f"{int(flags['near_protected'].sum()):,}", f"{len(flags):,}")
     return gdf
 
 

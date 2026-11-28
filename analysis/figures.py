@@ -58,6 +58,11 @@ def event_study() -> None:
         ax.fill_between(d["event_time"], d["ci_lo"], d["ci_hi"], color=c, alpha=0.15)
         ax.plot(d["event_time"], d["att"], color=c, linewidth=1.8, marker="o",
                 markersize=5, label=lbl)
+        if {"band_lo", "band_hi"} <= set(d.columns):
+            # Simultaneous band: covers the whole path together, so it is the
+            # one to read when asking whether *any* year differs from zero.
+            for col in ("band_lo", "band_hi"):
+                ax.plot(d["event_time"], d[col], color=c, linewidth=0.9, linestyle=":")
 
     ax.annotate("lane installed", xy=(-0.5, ax.get_ylim()[1]), xycoords="data",
                 xytext=(4, -12), textcoords="offset points",
@@ -76,7 +81,7 @@ def event_study() -> None:
              fontsize=13, color=INK, ha="left", va="top", weight="medium")
     fig.text(0.13, 0.885,
              "Recorded treated versus comparison injury differences, relative to the year before installation.\n"
-             "Negative preperiod estimates are below that reference. Cohort composition varies across event times.",
+             "Shaded: pointwise 95% intervals. Dotted: 95% band for the whole path. Cohort mix varies by event time.",
              fontsize=8.6, color="#555555", ha="left", va="top", linespacing=1.45)
 
     fig.savefig(OUT / "event_study.png", dpi=180)

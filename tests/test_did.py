@@ -184,3 +184,117 @@ def test_bootstrap_draws_ignore_input_row_order(two_cohort_panel, two_cohort_mat
                              two_cohort_matched.sample(frac=1, random_state=8), n_boot=100)
     for expected, actual in zip(original, shuffled, strict=True):
         np.testing.assert_allclose(expected, actual, atol=1e-10, equal_nan=True)
+
+
+def test_donut_average_leaves_out_the_installation_year():
+    gt = pd.DataFrame([
+        {"cohort": 2018, "year": 2018, "event_time": 0, "att": -9.0, "n_treated": 1},
+        {"cohort": 2018, "year": 2019, "event_time": 1, "att": -1.0, "n_treated": 1},
+        {"cohort": 2018, "year": 2020, "event_time": 2, "att": -3.0, "n_treated": 1},
+    ])
+    assert did.aggregate_overall(gt, post_from=1) == pytest.approx(-2.0)
+    assert did.aggregate_overall(gt) == pytest.approx(-13 / 3)
+
+
+def test_donut_bootstrap_matches_the_estimator_on_explicit_resamples(two_cohort_panel,
+                                                                    two_cohort_matched):
+    # Make the installation year differ from later years, and corridors differ
+    # from each other, so a donut that kept year 0 would be detected.
+    panel = two_cohort_panel.copy()
+    bump = panel.corridor_id.map({"T1": 0.7, "T2": -0.2, "C1": 0.1, "C2": 0.4})
+    panel.loc[panel.panel_year.eq(2018), "injuries_per_segment"] += 3 * bump
+    panel.loc[panel.panel_year.gt(2018), "injuries_per_segment"] += bump
+    draws = did.bootstrap_all(panel, two_cohort_matched, n_boot=5)["donut"]["last_pre_year"]
+    ids = np.sort(two_cohort_matched.corridor_id.unique())
+    rng = np.random.default_rng(did.RNG_SEED)
+    for i, counts in enumerate(rng.multinomial(len(ids), np.full(len(ids), 1 / len(ids)), size=5)):
+        rep = pd.DataFrame({"corridor_id": np.repeat(ids, counts)})
+        rep["boot_id"] = [f"B{j}" for j in range(len(rep))]
+        bp = panel.merge(rep, on="corridor_id").drop(columns="corridor_id").rename(
+            columns={"boot_id": "corridor_id"})
+        bm = two_cohort_matched.merge(rep, on="corridor_id").drop(columns="corridor_id").rename(
+            columns={"boot_id": "corridor_id"})
+        reference = did.att_gt(bp, bm)
+        expected = did.aggregate_overall(reference, post_from=1) if not reference.empty else np.nan
+        assert np.isclose(draws[i], expected, equal_nan=True)
+
+
+def test_headline_bootstrap_draws_are_unchanged_by_the_refactor(two_cohort_panel,
+                                                               two_cohort_matched):
+    full = did.bootstrap_all(two_cohort_panel, two_cohort_matched, n_boot=50)
+    overall, events, alt = did.bootstrap(two_cohort_panel, two_cohort_matched, n_boot=50)
+    np.testing.assert_array_equal(overall, full["overall"]["last_pre_year"])
+    np.testing.assert_array_equal(alt, full["overall"]["early_pre_window"])
+    pd.testing.assert_frame_equal(events, full["events"]["last_pre_year"])
+
+
+class TestUniformBand:
+    def test_is_wider_than_pointwise_and_covers_the_whole_path(self):
+        rng = np.random.default_rng(3)
+        draws = pd.DataFrame(rng.normal(size=(20_000, 10)), columns=range(-5, 5))
+        crit, se = did.uniform_band(draws)
+        # Ten independent normals: the 95% sup-t value is about 2.80.
+        assert 2.6 < crit < 3.0
+        inside = ((draws - draws.mean()).abs() <= crit * se).all(axis=1).mean()
+        assert inside == pytest.approx(0.95, abs=0.01)
+        pointwise = ((draws - draws.mean()).abs() <= 1.96 * se).all(axis=1).mean()
+        assert pointwise < 0.70
+
+    def test_perfectly_correlated_events_need_no_widening(self):
+        rng = np.random.default_rng(4)
+        z = rng.normal(size=20_000)
+        draws = pd.DataFrame({e: z * (e + 6) for e in range(-5, 5)})
+        crit, _ = did.uniform_band(draws)
+        assert crit == pytest.approx(1.96, abs=0.05)
+
+    def test_constant_draws_give_no_band(self):
+        crit, _ = did.uniform_band(pd.DataFrame({0: [1.0, 1.0], 1: [2.0, 2.0]}))
+        assert np.isnan(crit)
+
+
+class TestJointPretrend:
+    def test_detects_offsetting_violations_that_the_mean_misses(self):
+        # +0.5 and -0.5 average to zero, so a test on the mean sees nothing.
+        rng = np.random.default_rng(5)
+        noise = rng.normal(scale=0.1, size=(5_000, 2))
+        draws = pd.DataFrame(noise + np.array([0.5, -0.5]), columns=[-3, -2])
+        att = pd.Series({-3: 0.5, -2: -0.5})
+        assert did.joint_pretrend_pvalue(att, draws) < 0.01
+        assert did.bootstrap_pvalue(draws.mean(axis=1).to_numpy(), float(att.mean())) > 0.5
+
+    def test_estimates_at_zero_are_not_rejected(self):
+        rng = np.random.default_rng(6)
+        draws = pd.DataFrame(rng.normal(scale=0.1, size=(5_000, 3)), columns=[-4, -3, -2])
+        att = pd.Series({-4: 0.01, -3: -0.02, -2: 0.0})
+        assert did.joint_pretrend_pvalue(att, draws) > 0.5
+
+
+def test_minimum_detectable_effect_uses_the_conventional_multiplier():
+    assert did.minimum_detectable_effect(1.0) == pytest.approx(2.8016, abs=1e-3)
+    assert did.minimum_detectable_effect(0.5, power=0.5) == pytest.approx(0.98, abs=1e-3)
+
+
+def test_spillover_filter_drops_nearby_controls_but_keeps_treated(two_cohort_matched):
+    kept = did.drop_spillover_controls(two_cohort_matched, near={"C1", "T1"})
+    assert sorted(kept.corridor_id) == ["C2", "T1", "T2"]
+
+
+def test_robustness_rows_report_both_baselines_and_power(two_cohort_panel, two_cohort_matched):
+    panel = two_cohort_panel.copy()
+    ids = sorted(panel.corridor_id.unique())
+    slopes = dict(zip(ids, [0.0, 0.2, 0.1, 0.3], strict=True))
+    panel["injuries_per_segment"] += panel.corridor_id.map(slopes) * (panel.panel_year - 2015)
+    rows = pd.DataFrame(did.robustness_rows("primary", panel, two_cohort_matched, n_boot=200))
+    assert rows.base.tolist() == ["last_pre_year", "early_pre_window"]
+    assert (rows.ci_lo <= rows.ci_hi).all()
+    assert np.allclose(rows.pct, 100 * rows.att / rows.baseline_rate)
+    assert np.allclose(rows.mde_pct, 100 * 2.8016 * rows.se / rows.baseline_rate, rtol=1e-3)
+    assert rows.treated_corridors.eq(2).all() and rows.control_corridors.eq(2).all()
+    donut = pd.DataFrame(did.robustness_rows("donut", panel, two_cohort_matched,
+                                             n_boot=200, donut=True))
+    assert not np.allclose(donut.att, rows.att)
+
+
+def test_robustness_rows_are_empty_without_treated_corridors(two_cohort_panel, two_cohort_matched):
+    controls_only = two_cohort_matched[~two_cohort_matched.is_treated_here]
+    assert did.robustness_rows("x", two_cohort_panel, controls_only, n_boot=10) == []
