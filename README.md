@@ -34,12 +34,12 @@ The staggered adoption intervals include zero. The common support Poisson interv
 | Primary matched design | earlier four years | -4.2% | -30.3% to +20.7% | ±36.2% | 383 | 1,927 |
 | Installation year left out | last preyear | -24.9% | -78.8% to +19.5% | ±70.5% | 309 | 1,927 |
 | Installation year left out | earlier four years | +1.7% | -29.8% to +30.5% | ±43.4% | 309 | 1,927 |
-| Comparison corridors near a new lane removed | last preyear | -16.7% | -69.5% to +29.9% | ±69.6% | 373 | 597 |
-| Comparison corridors near a new lane removed | earlier four years | -7.7% | -32.4% to +20.9% | ±38.2% | 373 | 597 |
-| Matched on injuries five to three years before | last preyear | -25.4% | -81.2% to +17.9% | ±69.8% | 383 | 1,927 |
-| Matched on injuries five to three years before | earlier four years | -5.5% | -29.6% to +19.5% | ±36.5% | 383 | 1,927 |
+| Nearby comparison corridors removed | last preyear | -16.7% | -69.5% to +29.9% | ±69.6% | 373 | 597 |
+| Nearby comparison corridors removed | earlier four years | -7.7% | -32.4% to +20.9% | ±38.2% | 373 | 597 |
+| Matched on years five to three before | last preyear | -25.4% | -81.2% to +17.9% | ±69.8% | 383 | 1,927 |
+| Matched on years five to three before | earlier four years | -5.5% | -29.6% to +19.5% | ±36.5% | 383 | 1,927 |
 
-All 6 alternative estimates have intervals that include zero. 5 point estimates are negative and 1 are positive.
+All 6 alternative estimates have intervals that include zero. Of the point estimates, 5 are negative and 1 is positive.
 
 With 80% power, the primary design would detect a true change of about 60.9% of the baseline injury rate against the last preyear, or 36.2% against the earlier four years. A smaller true effect, in either direction, would usually go undetected, so an interval that includes zero is not evidence of no effect.
 

@@ -1,5 +1,5 @@
 {
-  "recorded_utc": "2026-11-28T00:50:35.491209+00:00",
+  "recorded_utc": "2026-11-28T01:01:39.709899+00:00",
   "base_commit": "741997d9a6f4d6d23a789043ee6fc2bdca9dd13e",
   "code_sha256": {
     "Makefile": "35c0ce03452b382c278f58b5d12aa3889e368163bf100990dd56bc1eba93e5f5",
@@ -9,7 +9,7 @@
     "analysis/equity.py": "919f29ba052bef7929a2e96bddd69a20f187dbde0461b33c239fe995dedf3034",
     "analysis/figures.py": "4c8e3a22d7099ab5c2db67961a1ee75a9dfb2e6e1604db755a88a9460d1531a5",
     "analysis/maps.py": "e5cfa82a906def33eda22a476c3d97db9e65411a747066538f29834273209f04",
-    "dbt/.user.yml": "14f48edc0ad6d1f62b725d8322307261f8c1005dd0839561a754b887752d7c72",
+    "dbt/.user.yml": "a2186c281a2ae3817803facdef2753472db6fab6aaa74720256f42fb44d00978",
     "dbt/dbt_project.yml": "f9e033ed16a616a8e2d66c30cd1d4c7fb43b03c9148f9793367e9073d6cdd4e2",
     "dbt/macros/coarsened_exact_matching.sql": "feeefead4278d141d21e7a103c1665a3f07ef5e248503df7e0749edc55a4e5cd",
     "dbt/models/intermediate/int_exposure_index.sql": "d063a9001888c7765b5836661b47290ff591672f8a06f8497b4d91ae5a4db049",
@@ -46,7 +46,7 @@
     "scripts/gen_data_dictionary.py": "7e95fbbbc67338ac4b78768d37a3924085bb66eb317e5b192ee8bec65a2a97fd",
     "scripts/record_run.py": "5dcedf6f53245529d08f9c268d26c054326db0ddcbbffce39e6af51f5c66aa03",
     "scripts/run_postgis_corridors.py": "0530a2ea7c5e5a08ab10f10e37a9335a9b9aad3fbc5d65f3cc4eb9b8252891a1",
-    "scripts/validate_publication.py": "7f112b6e38f9ab915e09702b384c607abbbed6faa910a912535ffb44b148a3cf",
+    "scripts/validate_publication.py": "0b59d5e8275ddf0ceeec8da3315703ec4153a32cc3d1edd3b329e1aaceb279a8",
     "src/nycbike/__init__.py": "4a44b6e554a2fd63a58ef57645c4d10ac77025e1b5875f93c615ce1d28ef357e",
     "src/nycbike/config.py": "bf359a9add08912b9866e4450d78d9563612f37a7fbe19261a75010cf02dc466",
     "src/nycbike/corridors.py": "47ff6d8b88635234685827166a36309a3d6cdac58314d4751b31147cbe3f1f32",
@@ -57,7 +57,7 @@
     "src/nycbike/ingest/crashes.py": "e09b0b27352a7ae10ef0801174748ffd708816375958df605b8ce00b5457b0c2",
     "src/nycbike/ingest/exposure.py": "af6bcb8ce0a65cc742b3962364a04bfe63f06e2fe929847160659107eff6d04a",
     "src/nycbike/logging_setup.py": "c69ce889e74710b473f4bf6eaa00ecc8b98199d7765a410d28b098a7aa0fce6b",
-    "src/nycbike/robustness_report.py": "258fbe447cd04bb105e73b1067e10c5d4244c3266c0ae3d22b55d61c15d1b7a2",
+    "src/nycbike/robustness_report.py": "f3b7c45c5f1b781f500aa8be8bfc6a937e834c190797d2fbff2d5c081e68898e",
     "src/nycbike/socrata.py": "a1edfab13ae47953a3fdad4623d9a1e1e15778c93ef22bf396a01985e6e113f6",
     "src/nycbike/source_facts.py": "1413bf2a82e615c3304aa0b0a86df47522bed6c9d6670e1fa57083c0212f25b5",
     "src/nycbike/spatial_join.py": "1117c3be6651e891c701d47d1cc45bb751ab6cc4e12da88b3623e9e89d1008e5",
@@ -67,7 +67,7 @@
     "tests/test_count_models.py": "9e1a6dec942c2105015ed5d80b9a6aeafb27412432a0866832d52b5f676329df",
     "tests/test_did.py": "29e0f3cf183c7fbb94f9e2094b7dc29c41d63aff363ef431e76c0b4e652e020f",
     "tests/test_equity.py": "3969a0a3aff0d5b99ea68501efae84f964fc0ee7b03d0c9af7a4a79215dfd441",
-    "tests/test_robustness_report.py": "e5139d1c55876a9bae27c177ff69cde43eb8ba05dfec3fb22af610912b14aa12",
+    "tests/test_robustness_report.py": "b8cde6ebfb0b64f507da16efb06b9f546820c237e0c1d391d2e9cb0d2113b62a",
     "tests/test_socrata.py": "7d7731f17f8cbbddb9b900f05c85181bc8516a7c8cde328cc18cb58a47e99629",
     "tests/test_source_facts.py": "a5840012b662eb2a6e3437fa5900904415d4d069e7ae2bbe0f0850cf2e36aaf3"
   },
@@ -86,9 +86,9 @@
       "server_count": 41,
       "rows_landed": 41,
       "pages": 1,
-      "started_utc": "2026-11-28T00:47:53.272456+00:00",
-      "finished_utc": "2026-11-28T00:47:54.164264+00:00",
-      "elapsed_sec": 0.9,
+      "started_utc": "2026-11-28T00:56:51.240080+00:00",
+      "finished_utc": "2026-11-28T00:57:00.960776+00:00",
+      "elapsed_sec": 9.7,
       "control_totals": null
     },
     "bike_counts_daily.receipt.json": {
@@ -99,9 +99,9 @@
       "server_count": null,
       "rows_landed": 65162,
       "pages": 2,
-      "started_utc": "2026-11-28T00:47:54.173168+00:00",
-      "finished_utc": "2026-11-28T00:48:54.338006+00:00",
-      "elapsed_sec": 60.2,
+      "started_utc": "2026-11-28T00:57:00.969148+00:00",
+      "finished_utc": "2026-11-28T01:00:14.261102+00:00",
+      "elapsed_sec": 193.3,
       "control_totals": {
         "daily_counts": 159183214,
         "intervals": 6208848
@@ -115,9 +115,9 @@
       "server_count": 29695,
       "rows_landed": 29695,
       "pages": 1,
-      "started_utc": "2026-11-28T00:46:54.969303+00:00",
-      "finished_utc": "2026-11-28T00:47:51.877525+00:00",
-      "elapsed_sec": 56.9,
+      "started_utc": "2026-11-28T00:56:47.723734+00:00",
+      "finished_utc": "2026-11-28T00:56:49.980667+00:00",
+      "elapsed_sec": 2.3,
       "control_totals": null
     },
     "crashes_cyclist.receipt.json": {
@@ -128,9 +128,9 @@
       "server_count": 57346,
       "rows_landed": 57346,
       "pages": 2,
-      "started_utc": "2026-11-28T00:46:34.408620+00:00",
-      "finished_utc": "2026-11-28T00:46:54.252391+00:00",
-      "elapsed_sec": 19.8,
+      "started_utc": "2026-11-28T00:56:25.695878+00:00",
+      "finished_utc": "2026-11-28T00:56:47.092738+00:00",
+      "elapsed_sec": 21.4,
       "control_totals": null
     }
   },
@@ -162,15 +162,15 @@
     }
   },
   "output_sha256": {
-    "analysis/output/att_gt.csv": "b95bf767fd0c1631edae5d28c8c1d6bbe03a48d2bef3f917587ac7c43cb330c1",
-    "analysis/output/count_models.csv": "698ebfc6647aff7406c18126e5010726f6f0906a64d7403a15b16ee8e650c72c",
-    "analysis/output/did_summary.csv": "eda29510799f9b8a7213629d6d27929d7f676fe31d8cf0f142c8f20d501c02fb",
-    "analysis/output/equity_corridors.csv": "19950163a0d586f44002f0d055172b2523b13b16a341c8bdeeec2eebaeb1d5e7",
-    "analysis/output/equity_tracts.csv": "9300f607fc7ea42b69e444df27f3e53ee71bc4658ca4cfc0eb02df02d3a3c9a6",
-    "analysis/output/event_study.csv": "5aed5279f02db1bb21b9c24e889ef24c05021744b64331ef53e8fffafb0cdcbd",
-    "analysis/output/r_validation.csv": "3f255c0b0e67185621560704ed7faf272a46d34fd21134cbd76158e587edf0a5",
-    "analysis/output/raw_trends.csv": "5072cd31b25910577574d3382ac5a7fddcf4b41e8837a350a0fc1706e2bcefcc",
-    "analysis/output/robustness.csv": "b686bfe34e69726ee9dea691d191e64c78165ba05d9024c8fe24ab1afe2d5183",
-    "docs/brief/protected-bike-lanes-brief.pdf": "879d9251dcadada57353ef8569a2dcddffb88d1a03b8b6c17c2f3f51118ae943"
+    "analysis/output/att_gt.csv": "b8381dadac841af5d42318ed66dbbe9ec6b8091fca4a450742b64da7a3680b24",
+    "analysis/output/count_models.csv": "e805aa4478e31754b96befb14fbc96e5f79170caf6c2be47ebf8aee9658ce70d",
+    "analysis/output/did_summary.csv": "6897637ae035c1ce0f027e927e1420e6977dade646bdb40df8f2666b64c707d3",
+    "analysis/output/equity_corridors.csv": "9688bc7b3f1089d55bad4cc6555441f05a2c65a8e7225565cbfeb627f814fa8d",
+    "analysis/output/equity_tracts.csv": "3e2903c28b92c8ded64d447b4c804ae104c42745e0761538ff4376f2ccd633ed",
+    "analysis/output/event_study.csv": "21dbf59ae52efb0c4108a23059d2a5c56f11dcda82a07e620999943ea942e3db",
+    "analysis/output/r_validation.csv": "f5ff6f4ccbd49b8f128e681138d30427cdd48e87c329743bdba134a26053bfa6",
+    "analysis/output/raw_trends.csv": "7bc62062d5bb6cbc2e9e33a04b56fbdc0ba43dd68b17dfb67c5f90d6c97854d4",
+    "analysis/output/robustness.csv": "f172db660030ccd270d96b58dfaa13fe274b5fc407e284e2d5aefd01c578fe20",
+    "docs/brief/protected-bike-lanes-brief.pdf": "12ef723487027645791bf6c3b806b9d4d770ff1169bcd3921d38ec65f9387a0f"
   }
 }
