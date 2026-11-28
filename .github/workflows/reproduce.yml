@@ -1,0 +1,180 @@
+name: Reproduce
+
+# The full publication build on a GitHub runner: pull the sources, rebuild the
+# warehouse, run every estimator, test and report builder, then compare the
+# model numbers with the ones committed in the repository.
+#
+# Not run on every push. It depends on the Socrata and Census services being up
+# and on data that NYC legitimately backfills, so it would fail for reasons
+# unrelated to a commit. Start it in one of two ways:
+#
+#   * add the `reproduce` label to a pull request. The regenerated outputs are
+#     committed back to the pull request branch.
+#   * run it by hand from the Actions tab. Outputs are uploaded as an artifact
+#     and nothing is committed unless `commit_outputs` is ticked.
+#
+# Raw pulls are cached, keyed on the ingestion code, so a second run on the
+# same branch skips the download. Tick `fresh_pull` to ignore the cache.
+
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      fresh_pull:
+        description: Ignore cached raw data and pull every source again
+        type: boolean
+        default: false
+      commit_outputs:
+        description: Commit regenerated outputs to the branch this runs on
+        type: boolean
+        default: false
+
+concurrency:
+  group: reproduce-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  reproduce:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'reproduce'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      UV_PYTHON: "3.13"
+      SOCRATA_APP_TOKEN: ${{ secrets.SOCRATA_APP_TOKEN }}
+      BRANCH: ${{ github.head_ref || github.ref_name }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          # Full history: the run manifest records the merge base with main.
+          fetch-depth: 0
+
+      - name: System libraries (Pandoc and Pango for the brief, R for the cross-check)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q pandoc libpango-1.0-0 libpangoft2-1.0-0 fonts-dejavu-core \
+            r-base-core r-cran-data.table r-cran-mass r-cran-ggplot2
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install the project
+        run: make setup
+
+      - name: Keep the committed numbers for comparison
+        run: |
+          mkdir -p work/reference
+          cp analysis/output/did_summary.csv analysis/output/count_models.csv work/reference/
+
+      - name: Restore cached raw pulls
+        id: raw
+        if: ${{ !inputs.fresh_pull }}
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/raw
+            data/external
+          key: raw-${{ hashFiles('src/nycbike/ingest/**', 'src/nycbike/socrata.py', 'src/nycbike/config.py') }}
+
+      - name: Pull sources
+        if: steps.raw.outputs.cache-hit != 'true'
+        run: make ingest
+
+      - name: Build the warehouse
+        run: make spatial dbt-stage corridors dbt
+
+      - name: Save raw pulls
+        if: steps.raw.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/raw
+            data/external
+          key: raw-${{ hashFiles('src/nycbike/ingest/**', 'src/nycbike/socrata.py', 'src/nycbike/config.py') }}
+
+      - name: Estimate the models
+        run: make analysis
+
+      - name: Equity, figures, maps, dashboard and brief
+        run: make equity figures maps dashboard brief
+
+      - name: Unit tests
+        run: .venv/bin/pytest tests/ -q --junitxml=logs/unit_tests.xml
+
+      - name: Independent R implementation of the group and time estimates
+        run: Rscript analysis/did_validation.R
+
+      - name: Independent PostGIS build of the corridor partition
+        run: make postgis-up postgis-corridors
+
+      - name: Record sources, versions, hashes and validation results
+        run: .venv/bin/python scripts/record_run.py
+
+      - name: Check the publication against the model outputs
+        run: .venv/bin/python scripts/validate_publication.py
+
+      - name: Compare with the committed numbers
+        run: |
+          .venv/bin/python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json
+          import numpy as np
+          import pandas as pd
+
+          same = True
+          for name, cols in [("did_summary.csv", ["att", "ci_lo", "ci_hi", "baseline_rate"]),
+                             ("count_models.csv", ["coef", "se", "n"])]:
+              ref = pd.read_csv("work/reference/" + name).set_index("spec").sort_index()
+              cur = pd.read_csv("analysis/output/" + name).set_index("spec").sort_index()
+              ok = ref.index.equals(cur.index) and np.allclose(
+                  ref[cols], cur[cols], rtol=1e-8, atol=1e-10, equal_nan=True)
+              same &= ok
+              print(f"### {name}: {'matches the committed numbers' if ok else 'DIFFERS from the committed numbers'}\n")
+              if not ok:
+                  print("committed:\n\n```\n" + ref[cols].to_string() + "\n```\n")
+              print("```\n" + cur[cols].to_string() + "\n```\n")
+          robust = pd.read_csv("analysis/output/robustness.csv")
+          print("### Robustness\n\n```\n" + robust.round(4).to_string(index=False) + "\n```\n")
+          print("### Diagnostics\n\n```json\n" + open("analysis/output/diagnostics.json").read() + "```\n")
+          print("### Source pulls\n")
+          import glob
+          for f in sorted(glob.glob("data/raw/*.receipt.json")):
+              r = json.load(open(f))
+              print(f"- `{r['dataset_name']}`: {r['rows_landed']:,} rows, pulled {r['started_utc'][:10]}")
+          if not same:
+              print("\nA difference with unchanged code means the upstream data changed. "
+                    "Compare the receipts above with `analysis/output/run_manifest.json`.")
+          PY
+
+      - name: Upload outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reproduction-${{ github.run_id }}
+          path: |
+            analysis/output
+            docs
+            README.md
+            logs
+            data/tableau
+            data/raw/*.receipt.json
+          if-no-files-found: warn
+
+      - name: Commit regenerated outputs
+        if: github.event_name == 'pull_request' || inputs.commit_outputs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add analysis/output docs README.md data/tableau
+          if git diff --cached --quiet; then
+            echo "Outputs already match the branch; nothing to commit."
+          else
+            git commit -m "Regenerate outputs from the Reproduce workflow (run ${{ github.run_id }})"
+            git push origin "HEAD:${BRANCH}"
+          fi

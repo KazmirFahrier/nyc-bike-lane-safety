@@ -1,0 +1,9 @@
+{
+  "pretrend_mean_pvalue": 0.1,
+  "pretrend_joint_supt_pvalue": 0.073,
+  "event_study_supt_critical_value": 2.765276215929632,
+  "pointwise_critical_value": 1.96,
+  "mde_power": 0.8,
+  "mde_alpha": 0.05,
+  "n_boot": 1000
+}

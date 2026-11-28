@@ -22,7 +22,15 @@ The earlier four year baseline no longer reverses the sign of the primary estima
 
 For the staggered adoption rows, percentages divide an additive injury difference by the treated sample's mean preperiod injury rate. They are not model coefficients for percentage effects. Poisson percentages instead transform the treatment coefficient as exp(coefficient) minus one. Their magnitudes are not directly comparable causal estimands.
 
-![Group and time estimates relative to the last year before installation, with pointwise 95% corridor bootstrap intervals. Cohort composition changes with event time; these are not simultaneous confidence bands.](../../analysis/output/event_study.png)
+![Group and time estimates relative to the last year before installation. Shaded areas are pointwise 95% corridor bootstrap intervals; dotted lines are a 95% band for the whole path. Cohort composition changes with event time.](../../analysis/output/event_study.png)
+
+## Robustness checks
+
+Three alternative choices were rerun with the same corridor bootstrap. The first leaves the installation year out of the average, because a lane is absent for part of that year. The second removes comparison corridors within 1,000 feet of another corridor's new lane, where riders and drivers may have rerouted. The third matches on injuries five to three years before installation instead of the three years immediately before.
+
+$robustness
+
+Smallest detectable change is the true effect the design would find with 80% power in a two sided 5% test. These checks vary analytic choices. They do not supply the missing ridership measurements or make installation timing random.
 
 ## Why interpretation remains limited
 
@@ -36,7 +44,7 @@ The Poisson models use annual recorded treatment. The fixed effects remove fixed
 
 ## What the counter data measure
 
-The live counter pull reconciled 6,208,848 readings and 159,183,214 counted passages across the study window. Sensors are deduplicated and well observed sites are linked across adjacent years. The descriptive chained index grew $growth% from 2014 to 2024 at those selected sites.
+The live counter pull reconciled $readings readings and $passages counted passages across the study window. Sensors are deduplicated and well observed sites are linked across adjacent years. The descriptive chained index grew $growth% from 2014 to 2024 at those selected sites.
 
 That is a proxy for activity at the counter network. Site coverage and seasonality can affect annual totals, and the index does not establish growth in all NYC cycling. It cannot measure differential ridership on treated streets. A citywide index is constant within each year and is absorbed by year fixed effects, so the corrected fixed effects models omit this redundant offset and retain 2013. No injury estimate here is adjusted for measured corridor exposure.
 
@@ -68,7 +76,7 @@ The resulting estimates replace the original published figures. See [the correct
 
 ## Data and validation
 
-The October 1, 2026 source pulls reconciled 57,353 cyclist injury or fatality crash records, 29,695 bike route records, and the counter totals reported above. Census summary files and TIGER geometry were downloaded again. The $corridors corridor partition was rebuilt from 20,439 on street segments. Injury totals are conserved from segment to corridor panels.
+The $pull_date source pulls reconciled $crashes cyclist injury or fatality crash records, $routes bike route records, and the counter totals reported above. Census summary files and TIGER geometry were downloaded again. The $corridors corridor partition was rebuilt from $segments on street segments. Injury totals are conserved from segment to corridor panels.
 
 The corrected warehouse passes $data_tests dbt data tests. Unit tests cover removals, missing exposure, matching support and bootstrap arithmetic. Python and R implementations are compared for every group and time cell; PostGIS and Python constructions are compared across all segments. Numerical agreement validates computation, not causal assumptions. Exact results and source hashes are recorded with the correction.
 

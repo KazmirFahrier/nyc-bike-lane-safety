@@ -9,7 +9,10 @@ with src as (
 )
 
 select
-    cast(collision_id as bigint)                      as collision_id,
+    -- An identifier, never arithmetic. Kept as text: the source began serving
+    -- non-numeric ids for some records in late 2026, and a bigint cast would
+    -- fail the whole build over a column that is only ever compared.
+    cast(collision_id as varchar)                     as collision_id,
     cast(crash_date as timestamp)                     as crash_ts,
     cast(crash_date as date)                          as crash_date,
     extract(year from cast(crash_date as timestamp))  as crash_year,

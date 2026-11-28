@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from string import Template
 
@@ -10,6 +11,8 @@ import duckdb
 import pandas as pd
 
 from nycbike.equity_summary import timing_records
+from nycbike.robustness_report import robustness_markdown
+from nycbike.source_facts import replace_block, source_facts, sources_table
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -34,6 +37,11 @@ def main() -> None:
     for label, r in zip(labels, payload['estimates'], strict=True):
         rows.append(f"| {label} | {r['pct']:+.1f}% | {r['lo']:+.1f}% to {r['hi']:+.1f}% |")
     table = '\n'.join(rows)
+    robust = pd.read_csv(ROOT / 'analysis/output/robustness.csv')
+    if robust.n_boot.min() < 1000:
+        raise ValueError('Robustness intervals need at least 1000 bootstrap draws')
+    diagnostics = json.loads((ROOT / 'analysis/output/diagnostics.json').read_text())
+    robustness = robustness_markdown(robust, diagnostics)
     cor = pd.read_csv(ROOT / 'analysis/output/equity_corridors.csv')
     timing_rows = ['| Corridor demographic group | Median installation year | Corridors |',
                    '|---|---:|---:|']
@@ -42,12 +50,16 @@ def main() -> None:
         timing_rows.append(f"| {group}, Q{r['quintile']} | {r['median_year']:g} | {r['corridors']} |")
     equity = pd.DataFrame(payload['equity'])
     income = equity[equity.kind.eq('income')].set_index('quintile')
+    facts = source_facts(ROOT / 'data/raw')
     values = {
-        'report_date': 'October 1, 2026',
+        **facts,
+        'report_date': facts['pull_date'],
+        'segments': f"{payload['meta']['segments']:,}",
         'corridors': f"{payload['meta']['corridors']:,}",
         'switchers': f"{counts['switcher']:,}",
         'matched': str(int(summary.matched_treated_corridors.iloc[0])),
         'estimates': table,
+        'robustness': robustness,
         'timing_table': '\n'.join(timing_rows),
         'rich_miles': f"{income.loc[5, 'miles_per_10k']:.2f}",
         'middle_miles': f"{income.loc[3, 'miles_per_10k']:.2f}",
@@ -63,16 +75,21 @@ def main() -> None:
               "with complete baseline windows and dated treatment histories.\n\n" + table + '\n\n'
               'The staggered adoption intervals include zero. The common support Poisson interval '
               'is above zero, but neither design establishes a credible causal safety effect. '
-              'These are injury count estimates, not risk per cyclist.\n')
-    (ROOT / 'docs/current_results.md').write_text('# Current results\n\n' + result)
+              'These are injury count estimates, not risk per cyclist.\n\n'
+              '### Robustness checks\n\n' + robustness + '\n\n'
+              'Smallest detectable change is the true effect the design would find with 80% '
+              'power at the 5% level. [What each check does](docs/robustness.md).\n')
+    (ROOT / 'docs/current_results.md').write_text(
+        '# Current results\n\n' + result.replace('](docs/', ']('))
     readme = (ROOT / 'README.md').read_text()
-    start, end = '<!-- RESULTS_START -->', '<!-- RESULTS_END -->'
-    before, rest = readme.split(start, 1)
-    _, after = rest.split(end, 1)
-    (ROOT / 'README.md').write_text(before + start + '\n' + result + end + after)
+    readme = replace_block(readme, 'RESULTS', result)
+    readme = replace_block(readme, 'DATA', sources_table(facts))
+    (ROOT / 'README.md').write_text(readme)
     # Keep the landing page typography while rebuilding its content from results.
     page = ROOT / 'docs/index.html'
     head = page.read_text().split('<body>', 1)[0]
+    head = re.sub(r'analysis of [\d,]+ cyclist-injury crashes',
+                  f"analysis of {facts['crashes']} cyclist-injury crashes", head)
     html_rows = ''.join(f"<tr><td>{label}</td><td>{r['pct']:+.1f}%</td>"
                         f"<td>{r['lo']:+.1f}% to {r['hi']:+.1f}%</td></tr>"
                         for label, r in zip(labels, payload['estimates'], strict=True))
@@ -80,8 +97,8 @@ def main() -> None:
 <p class="eyebrow">Independent analysis of NYC public data</p>
 <h1>Protected bike lanes and cyclist injuries in New York City</h1>
 <p class="stand">What the observational record can tell us, and the assumptions it cannot resolve.</p>
-<div class="byline"><strong>Kazmir Fahrier</strong><span>Corrected {values['report_date']}</span>
-<span>{values['corridors']} corridors, 57,353 crash records, 2013 through 2024</span></div>
+<div class="byline"><strong>Kazmir Fahrier</strong><span>Updated {values['report_date']}</span>
+<span>{values['corridors']} corridors, {facts['crashes']} crash records, 2013 through 2024</span></div>
 <div class="cards">
 <a class="card" href="dashboard/dashboard.html"><span class="card__k">Interactive</span><span class="card__t">Protected Lane Tracker</span><span class="card__d">Injuries, infrastructure, equity and data limitations.</span></a>
 <a class="card" href="brief/brief_web.html"><span class="card__k">Analysis</span><span class="card__t">Read the policy brief</span><span class="card__d">Methods, results and interpretation.</span></a>

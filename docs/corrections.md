@@ -76,3 +76,23 @@ Statements that injury changes prove why DOT installed lanes, that observational
 This analysis does not establish a credible causal safety effect. Remaining limits include reconstructed dates, undated retirements, reported and geocoded crashes, local ridership, annual treatment during partial installation years, changing cohort composition in event plots, Poisson separation and ecological demographics. A mean preperiod bootstrap test is not a joint parallel trends test. Pointwise event intervals are not simultaneous bands.
 
 The correction preserves these limits instead of treating numerical agreement or test passage as proof of policy effectiveness.
+
+## Addendum, November 28, 2026
+
+The publication was regenerated from a fresh pull on GitHub's runners, with the robustness checks described in [robustness.md](robustness.md). Three things changed that are not new analysis.
+
+**The source data moved.** The crash table now returns 57,346 cyclist injury or fatality records for the study window, seven fewer than on October 1, and serves a non-numeric `collision_id` for at least one record. The staging model cast that identifier to an integer, so the build failed on current data. The identifier is now kept as text. Source counts and pull dates in the README, brief, landing page, dashboard and data dictionary are read from the pull receipts instead of being typed.
+
+**The headline numbers moved slightly.**
+
+| Quantity | October 1 | November 28 |
+|---|---:|---:|
+| Staggered adoption, last preyear | −30.6%, −79.9% to +6.7% | −30.5%, −79.9% to +6.9% |
+| Staggered adoption, earlier four years | −4.2%, −30.4% to +20.6% | −4.2%, −30.3% to +20.7% |
+| Poisson on common support | +21.3%, +2.0% to +44.3% | +21.4%, +2.0% to +44.3% |
+
+The corridor partition, treated counts and matched sample are unchanged. Library versions also changed between the two runs (for example DuckDB 1.5.6 to 2.0.1 and pyfixest 0.60 to 0.70), and dependencies are not pinned, so this comparison does not separate the data revision from the software change. The conclusions are unchanged.
+
+**The October corridor extract mixed two corridor builds.** Corridor ids number the stretches of a street. In the files committed on October 1, `analysis/output/equity_corridors.csv` had been computed against an earlier numbering than the final warehouse. The dashboard's corridor table and `data/tableau/corridors.csv` join the two by id, so 386 of the 2,146 corridors with demographics showed the income, share of people of color, poverty rate and length of a different stretch of the same street. The provision and timing tables are computed inside the equity file and were not affected; the regenerated values are identical. The regenerated outputs come from one build, and the publication validator now fails if the two files disagree on corridor size or injury total.
+
+**Checked by.** The hosted run passed 71 Python tests and 34 dbt data tests, matched the independent R implementation on all 77 group and time cells within 2.8 × 10⁻¹⁷, and matched the PostGIS partition on all 20,439 segments. The new validator check fails on the October files and passes on the regenerated ones.

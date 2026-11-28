@@ -7,7 +7,13 @@ import numpy as np
 import pytest
 from shapely.geometry import LineString, MultiLineString
 
-from nycbike.corridors import ENDPOINT_TOLERANCE_FT, _endpoints, components_within_tolerance
+from nycbike.corridors import (
+    ENDPOINT_TOLERANCE_FT,
+    SPILLOVER_BUFFER_FT,
+    _endpoints,
+    components_within_tolerance,
+    spillover_flags,
+)
 from nycbike.ingest.bike_routes import _to_geometry
 
 CRS = "EPSG:2263"  # feet
@@ -105,3 +111,43 @@ def test_corridor_identity_is_stable_when_segment_rows_are_reordered():
     actual = components_within_tolerance(lines.iloc[perm], unit_ids=ids[perm])
     assert dict(zip(ids, expected, strict=True)) == dict(zip(ids[perm], actual, strict=True))
     assert expected.tolist() == [1, 1, 0]
+
+
+def _segments(rows):
+    """rows: (corridor_id, treatment_cohort, LineString)."""
+    return gpd.GeoDataFrame(
+        {"corridor_id": [r[0] for r in rows], "treatment_cohort": [r[1] for r in rows]},
+        geometry=[r[2] for r in rows], crs=CRS)
+
+
+def test_spillover_flags_only_corridors_near_another_corridors_new_lane():
+    far = SPILLOVER_BUFFER_FT * 3
+    gdf = _segments([
+        ("new_lane", "switcher", LineString([(0, 0), (500, 0)])),
+        ("parallel", "never_treated", LineString([(0, 800), (500, 800)])),
+        ("distant", "never_treated", LineString([(0, far), (500, far)])),
+        ("old_lane", "always_treated", LineString([(0, 2 * far), (500, 2 * far)])),
+        ("beside_old", "never_treated", LineString([(0, 2 * far + 100), (500, 2 * far + 100)])),
+    ])
+    flags = spillover_flags(gdf).set_index("corridor_id")["near_protected"]
+    assert flags["parallel"]
+    # Only lanes installed inside the window move riders during the window.
+    assert not flags["distant"] and not flags["beside_old"]
+    # A corridor is never flagged by its own segments.
+    assert not flags["new_lane"] and not flags["old_lane"]
+    assert len(flags) == 5
+
+
+def test_two_new_lanes_close_together_flag_each_other():
+    gdf = _segments([
+        ("a", "switcher", LineString([(0, 0), (500, 0)])),
+        ("a", "switcher", LineString([(500, 0), (900, 0)])),
+        ("b", "switcher", LineString([(0, 300), (500, 300)])),
+    ])
+    flags = spillover_flags(gdf).set_index("corridor_id")["near_protected"]
+    assert flags["a"] and flags["b"]
+
+
+def test_spillover_flags_with_no_new_lanes():
+    gdf = _segments([("x", "never_treated", LineString([(0, 0), (10, 0)]))])
+    assert spillover_flags(gdf)["near_protected"].tolist() == [False]

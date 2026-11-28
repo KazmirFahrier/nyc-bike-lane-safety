@@ -2,7 +2,7 @@
 
 ### A corrected analysis of public data from 2013 through 2024
 
-**Kazmir Fahrier** · Updated October 1, 2026
+**Kazmir Fahrier** · Updated November 28, 2026
 
 Independent analysis of public data. Not affiliated with, commissioned by, or endorsed by NYC DOT or any government agency. Findings and errors are my own.
 
@@ -16,9 +16,9 @@ The corrected panel contains 2,244 corridors. Of these, 523 first received a rec
 
 | Specification | Change relative to baseline | 95% interval |
 |---|---:|---:|
-| Staggered adoption, last preyear | -30.6% | -79.9% to +6.7% |
-| Staggered adoption, earlier four years | -4.2% | -30.4% to +20.6% |
-| Poisson FE, unweighted common support sample | +21.3% | +2.0% to +44.3% |
+| Staggered adoption, last preyear | -30.5% | -79.9% to +6.9% |
+| Staggered adoption, earlier four years | -4.2% | -30.3% to +20.7% |
+| Poisson FE, unweighted common support sample | +21.4% | +2.0% to +44.3% |
 
 The two staggered adoption intervals include zero. The common support Poisson interval is above zero. That positive association is not evidence that protected lanes cause harm: timing can depend on prior injuries, local ridership is unobserved, and the specifications use different samples and weights. Likewise, negative estimates do not establish a safety benefit.
 
@@ -26,7 +26,30 @@ The earlier four year baseline no longer reverses the sign of the primary estima
 
 For the staggered adoption rows, percentages divide an additive injury difference by the treated sample's mean preperiod injury rate. They are not model coefficients for percentage effects. Poisson percentages instead transform the treatment coefficient as exp(coefficient) minus one. Their magnitudes are not directly comparable causal estimands.
 
-![Group and time estimates relative to the last year before installation, with pointwise 95% corridor bootstrap intervals. Cohort composition changes with event time; these are not simultaneous confidence bands.](../../analysis/output/event_study.png)
+![Group and time estimates relative to the last year before installation. Shaded areas are pointwise 95% corridor bootstrap intervals; dotted lines are a 95% band for the whole path. Cohort composition changes with event time.](../../analysis/output/event_study.png)
+
+## Robustness checks
+
+Three alternative choices were rerun with the same corridor bootstrap. The first leaves the installation year out of the average, because a lane is absent for part of that year. The second removes comparison corridors within 1,000 feet of another corridor's new lane, where riders and drivers may have rerouted. The third matches on injuries five to three years before installation instead of the three years immediately before.
+
+| Check | Baseline | Change | 95% interval | Smallest detectable change | Treated corridors | Comparison corridors |
+|---|---|---:|---:|---:|---:|---:|
+| Primary matched design | last preyear | -30.5% | -79.9% to +6.9% | ±60.9% | 383 | 1,927 |
+| Primary matched design | earlier four years | -4.2% | -30.3% to +20.7% | ±36.2% | 383 | 1,927 |
+| Installation year left out | last preyear | -24.9% | -78.8% to +19.5% | ±70.5% | 309 | 1,927 |
+| Installation year left out | earlier four years | +1.7% | -29.8% to +30.5% | ±43.4% | 309 | 1,927 |
+| Nearby comparison corridors removed | last preyear | -16.7% | -69.5% to +29.9% | ±69.6% | 373 | 597 |
+| Nearby comparison corridors removed | earlier four years | -7.7% | -32.4% to +20.9% | ±38.2% | 373 | 597 |
+| Matched on years five to three before | last preyear | -25.4% | -81.2% to +17.9% | ±69.8% | 383 | 1,927 |
+| Matched on years five to three before | earlier four years | -5.5% | -29.6% to +19.5% | ±36.5% | 383 | 1,927 |
+
+All 6 alternative estimates have intervals that include zero. Of the point estimates, 5 are negative and 1 is positive.
+
+With 80% power, the primary design would detect a true change of about 60.9% of the baseline injury rate against the last preyear, or 36.2% against the earlier four years. A smaller true effect, in either direction, would usually go undetected, so an interval that includes zero is not evidence of no effect.
+
+A joint test that every pre-installation estimate is zero gives p = 0.073; the test on their mean gives p = 0.100. At the 5% level the joint test does not reject flat pre-installation differences, which is not the same as showing they are flat. The whole-path band uses a critical value of 2.77 in place of the pointwise 1.96.
+
+Smallest detectable change is the true effect the design would find with 80% power in a two sided 5% test. These checks vary analytic choices. They do not supply the missing ridership measurements or make installation timing random.
 
 ## Why interpretation remains limited
 
@@ -83,9 +106,9 @@ The resulting estimates replace the original published figures. See [the correct
 
 ## Data and validation
 
-The October 1, 2026 source pulls reconciled 57,353 cyclist injury or fatality crash records, 29,695 bike route records, and the counter totals reported above. Census summary files and TIGER geometry were downloaded again. The 2,244 corridor partition was rebuilt from 20,439 on street segments. Injury totals are conserved from segment to corridor panels.
+The November 28, 2026 source pulls reconciled 57,346 cyclist injury or fatality crash records, 29,695 bike route records, and the counter totals reported above. Census summary files and TIGER geometry were downloaded again. The 2,244 corridor partition was rebuilt from 20,439 on street segments. Injury totals are conserved from segment to corridor panels.
 
-The corrected warehouse passes 32 dbt data tests. Unit tests cover removals, missing exposure, matching support and bootstrap arithmetic. Python and R implementations are compared for every group and time cell; PostGIS and Python constructions are compared across all segments. Numerical agreement validates computation, not causal assumptions. Exact results and source hashes are recorded with the correction.
+The corrected warehouse passes 34 dbt data tests. Unit tests cover removals, missing exposure, matching support and bootstrap arithmetic. Python and R implementations are compared for every group and time cell; PostGIS and Python constructions are compared across all segments. Numerical agreement validates computation, not causal assumptions. Exact results and source hashes are recorded with the correction.
 
 ## Reproducing and improving the design
 

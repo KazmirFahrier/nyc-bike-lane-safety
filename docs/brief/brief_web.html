@@ -193,7 +193,7 @@ footer {
 .wrap{max-width:68rem;margin:auto;padding:2rem} figure img{max-width:100%;height:auto}table{width:100%}
 </style></head><body><main class="wrap"><h1 id="protected-bike-lanes-and-cyclist-injuries-in-new-york-city">Protected bike lanes and cyclist injuries in New York City</h1>
 <h3 id="a-corrected-analysis-of-public-data-from-2013-through-2024">A corrected analysis of public data from 2013 through 2024</h3>
-<p><strong>Kazmir Fahrier</strong> · Updated October 1, 2026</p>
+<p><strong>Kazmir Fahrier</strong> · Updated November 28, 2026</p>
 <p>Independent analysis of public data. Not affiliated with, commissioned by, or endorsed by NYC DOT or any government agency. Findings and errors are my own.</p>
 <h2 id="what-this-analysis-establishes">What this analysis establishes</h2>
 <p>This analysis does not establish a credible causal effect of protected bike lanes on cyclist safety. It documents recorded injuries, treatment histories and neighborhood provision, then shows how injury count estimates depend on specification and identifying assumptions. Corridor ridership is not observed, so it cannot estimate changes in risk per rider.</p>
@@ -215,17 +215,17 @@ footer {
 <tbody>
 <tr>
 <td>Staggered adoption, last preyear</td>
-<td style="text-align: right;">-30.6%</td>
-<td style="text-align: right;">-79.9% to +6.7%</td>
+<td style="text-align: right;">-30.5%</td>
+<td style="text-align: right;">-79.9% to +6.9%</td>
 </tr>
 <tr>
 <td>Staggered adoption, earlier four years</td>
 <td style="text-align: right;">-4.2%</td>
-<td style="text-align: right;">-30.4% to +20.6%</td>
+<td style="text-align: right;">-30.3% to +20.7%</td>
 </tr>
 <tr>
 <td>Poisson FE, unweighted common support sample</td>
-<td style="text-align: right;">+21.3%</td>
+<td style="text-align: right;">+21.4%</td>
 <td style="text-align: right;">+2.0% to +44.3%</td>
 </tr>
 </tbody>
@@ -234,9 +234,111 @@ footer {
 <p>The earlier four year baseline no longer reverses the sign of the primary estimate. The previous report’s sign reversal narrative and statement that every specification included zero have been withdrawn.</p>
 <p>For the staggered adoption rows, percentages divide an additive injury difference by the treated sample’s mean preperiod injury rate. They are not model coefficients for percentage effects. Poisson percentages instead transform the treatment coefficient as exp(coefficient) minus one. Their magnitudes are not directly comparable causal estimands.</p>
 <figure>
-<img src="../assets/event_study.png" alt="Group and time estimates relative to the last year before installation, with pointwise 95% corridor bootstrap intervals. Cohort composition changes with event time; these are not simultaneous confidence bands." />
-<figcaption aria-hidden="true">Group and time estimates relative to the last year before installation, with pointwise 95% corridor bootstrap intervals. Cohort composition changes with event time; these are not simultaneous confidence bands.</figcaption>
+<img src="../assets/event_study.png" alt="Group and time estimates relative to the last year before installation. Shaded areas are pointwise 95% corridor bootstrap intervals; dotted lines are a 95% band for the whole path. Cohort composition changes with event time." />
+<figcaption aria-hidden="true">Group and time estimates relative to the last year before installation. Shaded areas are pointwise 95% corridor bootstrap intervals; dotted lines are a 95% band for the whole path. Cohort composition changes with event time.</figcaption>
 </figure>
+<h2 id="robustness-checks">Robustness checks</h2>
+<p>Three alternative choices were rerun with the same corridor bootstrap. The first leaves the installation year out of the average, because a lane is absent for part of that year. The second removes comparison corridors within 1,000 feet of another corridor’s new lane, where riders and drivers may have rerouted. The third matches on injuries five to three years before installation instead of the three years immediately before.</p>
+<table>
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+</colgroup>
+<thead>
+<tr>
+<th>Check</th>
+<th>Baseline</th>
+<th style="text-align: right;">Change</th>
+<th style="text-align: right;">95% interval</th>
+<th style="text-align: right;">Smallest detectable change</th>
+<th style="text-align: right;">Treated corridors</th>
+<th style="text-align: right;">Comparison corridors</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Primary matched design</td>
+<td>last preyear</td>
+<td style="text-align: right;">-30.5%</td>
+<td style="text-align: right;">-79.9% to +6.9%</td>
+<td style="text-align: right;">±60.9%</td>
+<td style="text-align: right;">383</td>
+<td style="text-align: right;">1,927</td>
+</tr>
+<tr>
+<td>Primary matched design</td>
+<td>earlier four years</td>
+<td style="text-align: right;">-4.2%</td>
+<td style="text-align: right;">-30.3% to +20.7%</td>
+<td style="text-align: right;">±36.2%</td>
+<td style="text-align: right;">383</td>
+<td style="text-align: right;">1,927</td>
+</tr>
+<tr>
+<td>Installation year left out</td>
+<td>last preyear</td>
+<td style="text-align: right;">-24.9%</td>
+<td style="text-align: right;">-78.8% to +19.5%</td>
+<td style="text-align: right;">±70.5%</td>
+<td style="text-align: right;">309</td>
+<td style="text-align: right;">1,927</td>
+</tr>
+<tr>
+<td>Installation year left out</td>
+<td>earlier four years</td>
+<td style="text-align: right;">+1.7%</td>
+<td style="text-align: right;">-29.8% to +30.5%</td>
+<td style="text-align: right;">±43.4%</td>
+<td style="text-align: right;">309</td>
+<td style="text-align: right;">1,927</td>
+</tr>
+<tr>
+<td>Nearby comparison corridors removed</td>
+<td>last preyear</td>
+<td style="text-align: right;">-16.7%</td>
+<td style="text-align: right;">-69.5% to +29.9%</td>
+<td style="text-align: right;">±69.6%</td>
+<td style="text-align: right;">373</td>
+<td style="text-align: right;">597</td>
+</tr>
+<tr>
+<td>Nearby comparison corridors removed</td>
+<td>earlier four years</td>
+<td style="text-align: right;">-7.7%</td>
+<td style="text-align: right;">-32.4% to +20.9%</td>
+<td style="text-align: right;">±38.2%</td>
+<td style="text-align: right;">373</td>
+<td style="text-align: right;">597</td>
+</tr>
+<tr>
+<td>Matched on years five to three before</td>
+<td>last preyear</td>
+<td style="text-align: right;">-25.4%</td>
+<td style="text-align: right;">-81.2% to +17.9%</td>
+<td style="text-align: right;">±69.8%</td>
+<td style="text-align: right;">383</td>
+<td style="text-align: right;">1,927</td>
+</tr>
+<tr>
+<td>Matched on years five to three before</td>
+<td>earlier four years</td>
+<td style="text-align: right;">-5.5%</td>
+<td style="text-align: right;">-29.6% to +19.5%</td>
+<td style="text-align: right;">±36.5%</td>
+<td style="text-align: right;">383</td>
+<td style="text-align: right;">1,927</td>
+</tr>
+</tbody>
+</table>
+<p>All 6 alternative estimates have intervals that include zero. Of the point estimates, 5 are negative and 1 is positive.</p>
+<p>With 80% power, the primary design would detect a true change of about 60.9% of the baseline injury rate against the last preyear, or 36.2% against the earlier four years. A smaller true effect, in either direction, would usually go undetected, so an interval that includes zero is not evidence of no effect.</p>
+<p>A joint test that every pre-installation estimate is zero gives p = 0.073; the test on their mean gives p = 0.100. At the 5% level the joint test does not reject flat pre-installation differences, which is not the same as showing they are flat. The whole-path band uses a critical value of 2.77 in place of the pointwise 1.96.</p>
+<p>Smallest detectable change is the true effect the design would find with 80% power in a two sided 5% test. These checks vary analytic choices. They do not supply the missing ridership measurements or make installation timing random.</p>
 <h2 id="why-interpretation-remains-limited">Why interpretation remains limited</h2>
 <p>Protected lanes are not assigned randomly. Prior injury changes are consistent with selection and other time varying factors; they do not prove the reason DOT chose a corridor. Matching past injury levels does not establish parallel trends. A nonsignificant average pretrend test does not validate that assumption and is not a joint test of all preperiod effects.</p>
 <figure>
@@ -328,8 +430,8 @@ footer {
 <p>The citywide exposure offset has been removed from the fixed effects models. Equity groupings are consistent across outputs, fractional medians are preserved, and numerical baselines are exported by the estimator rather than typed into the dashboard. The build runs the count models and all report builders. The web and PDF briefs use the same rendered Markdown source.</p>
 <p>The resulting estimates replace the original published figures. See <a href="https://github.com/KazmirFahrier/nyc-bike-lane-safety/blob/main/docs/corrections.md">the correction record</a> for the previous values, current values and validation details.</p>
 <h2 id="data-and-validation">Data and validation</h2>
-<p>The October 1, 2026 source pulls reconciled 57,353 cyclist injury or fatality crash records, 29,695 bike route records, and the counter totals reported above. Census summary files and TIGER geometry were downloaded again. The 2,244 corridor partition was rebuilt from 20,439 on street segments. Injury totals are conserved from segment to corridor panels.</p>
-<p>The corrected warehouse passes 32 dbt data tests. Unit tests cover removals, missing exposure, matching support and bootstrap arithmetic. Python and R implementations are compared for every group and time cell; PostGIS and Python constructions are compared across all segments. Numerical agreement validates computation, not causal assumptions. Exact results and source hashes are recorded with the correction.</p>
+<p>The November 28, 2026 source pulls reconciled 57,346 cyclist injury or fatality crash records, 29,695 bike route records, and the counter totals reported above. Census summary files and TIGER geometry were downloaded again. The 2,244 corridor partition was rebuilt from 20,439 on street segments. Injury totals are conserved from segment to corridor panels.</p>
+<p>The corrected warehouse passes 34 dbt data tests. Unit tests cover removals, missing exposure, matching support and bootstrap arithmetic. Python and R implementations are compared for every group and time cell; PostGIS and Python constructions are compared across all segments. Numerical agreement validates computation, not causal assumptions. Exact results and source hashes are recorded with the correction.</p>
 <h2 id="reproducing-and-improving-the-design">Reproducing and improving the design</h2>
 <p>The repository contains ingestion receipts, source filters, tests and build commands. <code>make setup</code> installs Python analysis and rendering dependencies. <code>make all</code> pulls sources, constructs panels, estimates the models, builds charts and regenerates the dashboard and reports. Pandoc and the WeasyPrint system libraries must also be installed. <code>scripts/clean_room.sh</code> performs the sequence in a fresh checkout.</p>
 <p>A better causal design needs credible variation in installation timing and measurements of ridership on both treated and comparison streets. Proposed but unbuilt projects or delays unrelated to safety could inform a comparison, but their assumptions would need checking. Complete installation and removal dates would also improve treatment reconstruction. More records alone do not resolve these design problems.</p>
