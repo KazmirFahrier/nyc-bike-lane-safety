@@ -8,10 +8,10 @@ Every pull is reconciled before it is written. Row pulls are checked against the
 
 | Source | Dataset | Rows landed | Reconciled against | Pulled |
 |---|---|---|---|---|
-| `bike_counters` | `smn3-rzf9` | 41 | server `count(*)` = 41 | 2026-11-28 |
-| `bike_counts` | `uczf-rk3c` | 65,162 | `daily_counts` = 159,183,214; `intervals` = 6,208,848 | 2026-11-28 |
-| `bike_routes` | `mzxg-pwib` | 29,695 | server `count(*)` = 29,695 | 2026-11-28 |
-| `crashes` | `h9gi-nx95` | 57,346 | server `count(*)` = 57,346 | 2026-11-28 |
+| `bike_counters` | `smn3-rzf9` | 41 | server `count(*)` = 41 | 2026-12-23 |
+| `bike_counts` | `uczf-rk3c` | 65,162 | `daily_counts` = 159,183,214; `intervals` = 6,208,848 | 2026-12-23 |
+| `bike_routes` | `mzxg-pwib` | 29,695 | server `count(*)` = 29,695 | 2026-12-23 |
+| `crashes` | `h9gi-nx95` | 57,346 | server `count(*)` = 57,346 | 2026-12-23 |
 
 ## Tables
 
@@ -228,7 +228,7 @@ downstream model can use a row without being able to see what is wrong with it.
 |---|---|---|
 | Crash records with no usable coordinates | 4,272 of 57,346 (7.4%); geocoding rate ranges 86.3% (2016) to 94.8% (2023) | dropped at the spatial join, counted in `spatial_join_qa` |
 | Crashes whose nearest two centerlines disagree on treatment | 3,911 of 29,111 matched (13.4%) | `assignment_contested` |
-| Crashes matched to an off-street path or to a route record with no install date | at least 756 of 25,200 uncontested matches (a lower bound from the published totals; the next warehouse build writes the exact count) | not in the panel, which holds dated on-street segments only |
+| Crashes matched to an off-street path or to a route record with no install date | 1,043 of 25,200 uncontested matches | not in the panel, which holds dated on-street segments only |
 | "Protected" segments with install dates before 1990 (1894, 1900, 1909) | 403 | `has_suspect_install_date` |
 | Protected segments retired with no successor to date the removal | 134 | `has_undated_removal` |
 | Counter readings with undocumented `status=4` | 1,253,944 of 6,208,848 readings (20.2%) in 2013 through 2024, carrying 24.0% of measured passages | `reading_status` in `stg_bike_counts`; the counter index includes these readings and has not been recomputed without them |

@@ -82,7 +82,7 @@ code { font-family: "SF Mono", Menlo, monospace; font-size: 9pt; background: #f4
 bike lanes and cyclist injuries in New York City</h1>
 <h3 id="a-corrected-analysis-of-public-data-from-2013-through-2024">A
 corrected analysis of public data from 2013 through 2024</h3>
-<p><strong>Kazmir Fahrier</strong> · Updated November 28, 2026</p>
+<p><strong>Kazmir Fahrier</strong> · Updated December 23, 2026</p>
 <p>Independent analysis of public data. Not affiliated with,
 commissioned by, or endorsed by NYC DOT or any government agency.
 Findings and errors are my own.</p>
@@ -432,13 +432,13 @@ rendered Markdown source.</p>
 correction record</a> for the previous values, current values and
 validation details.</p>
 <h2 id="data-and-validation">Data and validation</h2>
-<p>The November 28, 2026 source pulls reconciled 57,346 cyclist injury
+<p>The December 23, 2026 source pulls reconciled 57,346 cyclist injury
 or fatality crash records, 29,695 bike route records, and the counter
 totals reported above. Census summary files and TIGER geometry were
 downloaded again. The 2,244 corridor partition was rebuilt from 20,439
 on street segments. Injury totals are conserved from segment to corridor
 panels.</p>
-<p>The corrected warehouse passes 34 dbt data tests. Unit tests cover
+<p>The corrected warehouse passes 35 dbt data tests. Unit tests cover
 removals, missing exposure, matching support and bootstrap arithmetic.
 Python and R implementations are compared for every group and time cell;
 PostGIS and Python constructions are compared across all segments.

@@ -2,7 +2,7 @@
 
 ### A corrected analysis of public data from 2013 through 2024
 
-**Kazmir Fahrier** · Updated November 28, 2026
+**Kazmir Fahrier** · Updated December 23, 2026
 
 Independent analysis of public data. Not affiliated with, commissioned by, or endorsed by NYC DOT or any government agency. Findings and errors are my own.
 
@@ -106,9 +106,9 @@ The resulting estimates replace the original published figures. See [the correct
 
 ## Data and validation
 
-The November 28, 2026 source pulls reconciled 57,346 cyclist injury or fatality crash records, 29,695 bike route records, and the counter totals reported above. Census summary files and TIGER geometry were downloaded again. The 2,244 corridor partition was rebuilt from 20,439 on street segments. Injury totals are conserved from segment to corridor panels.
+The December 23, 2026 source pulls reconciled 57,346 cyclist injury or fatality crash records, 29,695 bike route records, and the counter totals reported above. Census summary files and TIGER geometry were downloaded again. The 2,244 corridor partition was rebuilt from 20,439 on street segments. Injury totals are conserved from segment to corridor panels.
 
-The corrected warehouse passes 34 dbt data tests. Unit tests cover removals, missing exposure, matching support and bootstrap arithmetic. Python and R implementations are compared for every group and time cell; PostGIS and Python constructions are compared across all segments. Numerical agreement validates computation, not causal assumptions. Exact results and source hashes are recorded with the correction.
+The corrected warehouse passes 35 dbt data tests. Unit tests cover removals, missing exposure, matching support and bootstrap arithmetic. Python and R implementations are compared for every group and time cell; PostGIS and Python constructions are compared across all segments. Numerical agreement validates computation, not causal assumptions. Exact results and source hashes are recorded with the correction.
 
 ## Reproducing and improving the design
 
