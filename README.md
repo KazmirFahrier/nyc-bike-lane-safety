@@ -77,7 +77,7 @@ PostGIS and R are checks, not dependencies of the main build.
 ## Data and equity
 
 <!-- DATA_START -->
-Live pulls on November 28, 2026 (UTC) reconciled:
+Live pulls on December 23, 2026 (UTC) reconciled:
 
 | Source | Study window quantity | Role |
 |---|---:|---|
