@@ -25,7 +25,8 @@ vars:
   study_start_year: 2013
   study_end_year: 2024
   # Crashes whose treatment status is contested by the spatial join are
-  # excluded from the primary panel. D9 flips this to test sensitivity.
+  # excluded from the panel. Set to true to include them; no published
+  # estimate does.
   include_contested_crashes: false
   # The counter network does not exist before 2014: 2013 has 262 usable
   # site-days citywide and no site clears 50 days.

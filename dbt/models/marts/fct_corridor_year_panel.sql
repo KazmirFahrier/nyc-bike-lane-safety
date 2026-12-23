@@ -7,8 +7,8 @@
 -- blocks, and most intersection-assignment ambiguity is between adjacent
 -- blocks of the same corridor and dissolves under aggregation.
 --
--- The segment panel is kept and still tested. It is the robustness spec, not
--- the headline, and D9 reports both.
+-- The segment panel is kept and still tested. No published estimate uses the
+-- segment as its unit.
 
 with seg_panel as (
     select * from {{ ref('fct_segment_year_panel') }}
