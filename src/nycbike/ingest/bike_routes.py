@@ -31,9 +31,9 @@ count rather than quietly filtering.
 
 **Retired segments matter.** 434 on-street protected segments are Retired.
 A corridor that gained a lane and later lost it is not "treated" for the
-whole panel. `prevbikeid` chains versions; D6 reconstructs per-segment
-treatment history from it rather than assuming the current snapshot held
-for twelve years.
+whole panel. The dbt model `int_segment_treatment` reconstructs per-segment
+treatment history from the dated versions of each segment rather than assuming
+the current snapshot held for twelve years.
 
 Usage:
     python -m nycbike.ingest.bike_routes
@@ -91,8 +91,9 @@ def main() -> None:
         gdf.get("tf_facilit") == "Protected"
     )
     gdf["is_onstreet"] = gdf["onoffst"] == "ON"
-    # The treatment flag. Note this says nothing about *when* -- D6 builds the
-    # per-segment, per-year treatment history including retirements.
+    # The treatment flag. Note this says nothing about *when* --
+    # int_segment_treatment builds the per-segment, per-year history,
+    # including retirements.
     gdf["is_treated_facility"] = gdf["is_protected"] & gdf["is_onstreet"]
 
     # --- profile what we landed, into the log, for the data dictionary ---

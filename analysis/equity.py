@@ -1,9 +1,8 @@
 """Were protected bike lanes distributed evenly across New York's neighborhoods?
 
-This is the question the DOHMH framing asks, and unlike the causal question it
-is answerable. "Did the lane reduce injuries" needs a counterfactual the data
-cannot supply. "Who got lanes" needs only a careful join, because distribution
-is observed rather than inferred.
+Unlike the causal question, this one is answerable. "Did the lane reduce
+injuries" needs a counterfactual the data cannot supply. "Who got lanes" needs
+only a careful join, because distribution is observed rather than inferred.
 
 Two denominators, because they answer different questions and can disagree:
 

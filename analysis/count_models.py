@@ -3,8 +3,9 @@
 The point of this file is that the same data supports very different numbers
 depending on what you condition on, and only one of those numbers answers the
 policy question. Reporting the wrong rung as "the effect of protected lanes"
-would be the single most damaging error this study could make, so all four are
-estimated and printed together.
+would be the single most damaging error this study could make, so rungs (1),
+(3) and (4) are estimated and printed together. Rung (2) is the step between
+them and is not estimated on its own.
 
   (1) Pooled negative binomial, year + borough effects only.
       This is a CROSS-SECTIONAL association. It compares corridors that have
@@ -13,11 +14,11 @@ estimated and printed together.
       measures where the lanes are, not what they do. It is here to be
       *contrasted with*, not quoted.
 
-  (2) Add corridor fixed effects.
+  (2) Add corridor fixed effects (not estimated separately; see 3).
       Now the comparison is within a corridor, before versus after its own
       lane. Selection on fixed corridor characteristics is differenced out.
-      What remains is selection on *timing* -- the fact that lanes arrive right
-      after a corridor's injuries spike.
+      What remains is selection on *timing*: lanes may arrive after a run of
+      injuries. The data are consistent with that but do not prove it.
 
   (3) Poisson with corridor + year fixed effects, cluster-robust.
       Poisson pseudo-maximum-likelihood is consistent for the conditional mean

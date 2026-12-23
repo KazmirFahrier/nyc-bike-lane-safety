@@ -6,7 +6,8 @@
 -- Contested crashes -- those the spatial join could not assign a treatment
 -- status to non-arbitrarily -- are excluded when include_contested_crashes is
 -- false (the default). They are 13.4% of matched crashes, so this is a real
--- choice, and D9 re-runs the estimate with them included.
+-- choice. No published estimate includes them. contested_crashes_excluded says
+-- how many were left out of each row.
 
 with treatment as (
     select * from {{ ref('int_segment_treatment') }}
@@ -19,13 +20,22 @@ crashes as (
         count(*)                        as crash_count,
         sum(cyclist_injured)            as cyclist_injured,
         sum(cyclist_killed)             as cyclist_killed,
-        sum(cyclist_injured + cyclist_killed) as cyclist_ksi_proxy,
-        sum(case when assignment_contested then 1 else 0 end) as contested_crashes
+        sum(cyclist_injured + cyclist_killed) as cyclist_ksi_proxy
     from {{ ref('stg_crashes') }}
     where segmentid is not null
       {% if not var('include_contested_crashes') %}
       and not assignment_contested
       {% endif %}
+    group by 1, 2
+),
+
+-- Counted on its own: the filter above has already removed these rows, so a
+-- count taken inside that query is always zero.
+contested as (
+    select segmentid, crash_year, count(*) as contested_crashes
+    from {{ ref('stg_crashes') }}
+    where segmentid is not null
+      and assignment_contested
     group by 1, 2
 ),
 
@@ -60,12 +70,19 @@ select
     t.has_dated_removal,
     t.has_suspect_install_date,
     t.is_offstreet_path,
-    coalesce(c.contested_crashes, 0)  as contested_crashes_excluded
+    {% if var('include_contested_crashes') -%}
+    0::bigint                         as contested_crashes_excluded
+    {%- else -%}
+    coalesce(x.contested_crashes, 0)  as contested_crashes_excluded
+    {%- endif %}
 
 from treatment t
 left join crashes c
        on c.segmentid = t.segmentid
       and c.crash_year = t.panel_year
+left join contested x
+       on x.segmentid = t.segmentid
+      and x.crash_year = t.panel_year
 left join exposure e
        on e.panel_year = t.panel_year
 

@@ -6,7 +6,7 @@ Two pulls, both reconciled:
       cyclist was injured or killed. This is the outcome variable.
 
   crashes_all -- every crash in the window, pulled only when --all-crashes is
-      passed. Used for the placebo/control outcome in D9: if protected lanes
+      passed. Meant for a placebo outcome that has not been run: if protected lanes
       really cut cyclist injuries, motorist injuries on the same corridors
       should NOT move in lockstep. If they do, we are measuring general
       traffic calming (or a reporting change), not the lane.

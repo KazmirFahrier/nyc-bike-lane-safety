@@ -38,8 +38,9 @@ STUDY_START = "2013-01-01"
 STUDY_END = "2024-12-31"
 
 # --- Socrata dataset identifiers ----------------------------------------
-# Verified live 2026-08-24. Row counts are as-of that date and are asserted
-# loosely (>=) in the ingest reconciliation, since these are append-only.
+# Identifiers verified live 2026-08-24. No row count is stored here: every row
+# pull must match the server's own count at the time it runs, exactly. The crash
+# table is revised, and records are sometimes withdrawn.
 DATASETS = {
     "crashes": "h9gi-nx95",           # Motor Vehicle Collisions - Crashes
     "persons": "f55k-p6yu",           # Motor Vehicle Collisions - Person
@@ -57,5 +58,5 @@ CRS_NYC = "EPSG:2263"
 CRS_WGS84 = "EPSG:4326"
 # Half-width of the corridor buffer used to attribute a crash to a street
 # segment. 100 ft covers the roadbed plus both sidewalks on a typical NYC
-# street; sensitivity to this choice is tested in the robustness grid (D9).
+# street. No other distance has been tried.
 CORRIDOR_BUFFER_FT = 100

@@ -68,7 +68,7 @@ Every pull is reconciled before it is written. Row pulls are checked against the
 | `has_dated_removal` | BOOLEAN |
 | `has_suspect_install_date` | BOOLEAN |
 | `is_offstreet_path` | BOOLEAN |
-| `contested_crashes_excluded` | HUGEINT |
+| `contested_crashes_excluded` | BIGINT |
 
 ### `int_exposure_index`
 
@@ -228,9 +228,10 @@ downstream model can use a row without being able to see what is wrong with it.
 |---|---|---|
 | Crash records with no usable coordinates | 4,272 of 57,346 (7.4%); geocoding rate ranges 86.3% (2016) to 94.8% (2023) | dropped at the spatial join, counted in `spatial_join_qa` |
 | Crashes whose nearest two centerlines disagree on treatment | 3,911 of 29,111 matched (13.4%) | `assignment_contested` |
+| Crashes matched to an off-street path or to a route record with no install date | at least 756 of 25,200 uncontested matches (a lower bound from the published totals; the next warehouse build writes the exact count) | not in the panel, which holds dated on-street segments only |
 | "Protected" segments with install dates before 1990 (1894, 1900, 1909) | 403 | `has_suspect_install_date` |
 | Protected segments retired with no successor to date the removal | 134 | `has_undated_removal` |
-| Counter readings with undocumented `status=4` | 1,253,944 of 6,208,848 readings (20.2%) in 2013 through 2024, carrying 24.0% of measured passages | kept as a grouping key, never silently included or excluded |
+| Counter readings with undocumented `status=4` | 1,253,944 of 6,208,848 readings (20.2%) in 2013 through 2024, carrying 24.0% of measured passages | `reading_status` in `stg_bike_counts`; the counter index includes these readings and has not been recomputed without them |
 | Counter site-days that are 96 intervals of zero (offline, not empty) | 4.0% of site-days | `is_likely_offline` |
 | Two bridges instrumented twice under different ids | Manhattan Bridge (100047029/100062893) identical on 2,338 days; Brooklyn Bridge (300020241/300020904) | `duplicate_counter_ids` var |
 | No ridership measurement for 2013 | 262 usable site-days citywide, no site clearing 50 | `has_exposure` |

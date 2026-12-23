@@ -15,9 +15,9 @@ within 100 ft) is reported as a QA figure rather than hidden.
 latitude and 217 carry exactly 0.0, which is the Gulf of Guinea rather than
 Queens. Records outside the NYC bounding box are dropped and counted. The
 geocoding rate runs 86.3% (2016) to 94.8% (2023); that variation is a
-data-quality finding that belongs in the brief, and D9 re-runs the headline
-estimate on the subset of years with the highest geocoding to check that the
-2016 dip is not driving anything.
+data-quality finding, reported in the data dictionary. The headline has not been
+re-estimated on the best-geocoded years alone, so nothing here rules out an
+influence from the 2016 dip.
 
 **Projection.** All distance work happens in EPSG:2263, NAD83 / New York Long
 Island (US survey feet) -- the city's own projection. Buffering in degrees

@@ -15,6 +15,7 @@ import duckdb
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from nycbike import config
+from nycbike.source_facts import crash_quality
 
 QUALITY_TABLE = """## Known data-quality issues
 
@@ -25,9 +26,10 @@ downstream model can use a row without being able to see what is wrong with it.
 |---|---|---|
 | Crash records with no usable coordinates | {UNUSABLE_COORDS} | dropped at the spatial join, counted in `spatial_join_qa` |
 | Crashes whose nearest two centerlines disagree on treatment | {CONTESTED} | `assignment_contested` |
+| Crashes matched to an off-street path or to a route record with no install date | {OUTSIDE_PANEL} | not in the panel, which holds dated on-street segments only |
 | "Protected" segments with install dates before 1990 (1894, 1900, 1909) | 403 | `has_suspect_install_date` |
 | Protected segments retired with no successor to date the removal | {UNDATED_SEGMENTS} | `has_undated_removal` |
-| Counter readings with undocumented `status=4` | 1,253,944 of 6,208,848 readings (20.2%) in 2013 through 2024, carrying 24.0% of measured passages | kept as a grouping key, never silently included or excluded |
+| Counter readings with undocumented `status=4` | 1,253,944 of 6,208,848 readings (20.2%) in 2013 through 2024, carrying 24.0% of measured passages | `reading_status` in `stg_bike_counts`; the counter index includes these readings and has not been recomputed without them |
 | Counter site-days that are 96 intervals of zero (offline, not empty) | 4.0% of site-days | `is_likely_offline` |
 | Two bridges instrumented twice under different ids | Manhattan Bridge (100047029/100062893) identical on 2,338 days; Brooklyn Bridge (300020241/300020904) | `duplicate_counter_ids` var |
 | No ridership measurement for 2013 | 262 usable site-days citywide, no site clearing 50 | `has_exposure` |
@@ -35,24 +37,23 @@ downstream model can use a row without being able to see what is wrong with it.
 
 
 def spatial_quality() -> tuple[str, str]:
-    """The two spatial-join rows, computed from this run's crashes and QA counts."""
-    import pandas as pd
+    """The two spatial-join rows of the quality table."""
+    q = crash_quality(config.DATA_RAW, config.DATA_INTERIM)
+    unusable = (f"{q['unusable']:,} of {q['crashes']:,} ({q['unusable_pct']:.1f}%); "
+                f"geocoding rate ranges {q['geocoded_min_pct']:.1f}% ({q['geocoded_min_year']}) "
+                f"to {q['geocoded_max_pct']:.1f}% ({q['geocoded_max_year']})")
+    return unusable, f"{q['contested']:,} of {q['matched']:,} matched ({q['contested_pct']:.1f}%)"
 
-    from nycbike.spatial_join import NYC_BBOX
 
-    qa = pd.read_parquet(config.DATA_INTERIM / "spatial_join_qa.parquet").iloc[0]
-    total, usable = int(qa["crashes_total"]), int(qa["geocoded_usable"])
-    df = pd.read_parquet(config.DATA_RAW / "crashes_cyclist.parquet",
-                         columns=["crash_date", "latitude", "longitude"])
-    lat = pd.to_numeric(df["latitude"], errors="coerce")
-    lon = pd.to_numeric(df["longitude"], errors="coerce")
-    ok = lat.between(*NYC_BBOX["lat"]) & lon.between(*NYC_BBOX["lon"])
-    rate = ok.groupby(pd.to_datetime(df["crash_date"]).dt.year).mean()
-    unusable = (f"{total - usable:,} of {total:,} ({100 * (total - usable) / total:.1f}%); "
-                f"geocoding rate ranges {100 * rate.min():.1f}% ({rate.idxmin()}) "
-                f"to {100 * rate.max():.1f}% ({rate.idxmax()})")
-    matched, contested = int(qa["crashes_matched"]), int(qa["contested_treatment"])
-    return unusable, f"{contested:,} of {matched:,} matched ({100 * contested / matched:.1f}%)"
+def matched_outside_panel(con: duckdb.DuckDBPyConnection) -> str:
+    """Uncontested crashes whose nearest route record is not a panel segment."""
+    outside, uncontested = con.execute("""
+        select count(*) filter (where p.segmentid is null), count(*)
+        from main_staging.stg_crashes c
+        left join (select distinct segmentid from main.fct_segment_year_panel) p using (segmentid)
+        where c.segmentid is not null and not c.assignment_contested
+    """).fetchone()
+    return f"{outside:,} of {uncontested:,} uncontested matches"
 
 
 def main() -> None:
@@ -105,7 +106,8 @@ def main() -> None:
     undated = con.execute("select count(distinct segmentid) from main.int_segment_treatment where has_undated_removal").fetchone()[0]
     unusable, contested = spatial_quality()
     w(QUALITY_TABLE.replace("{UNDATED_SEGMENTS}", f"{undated:,}")
-      .replace("{UNUSABLE_COORDS}", unusable).replace("{CONTESTED}", contested))
+      .replace("{UNUSABLE_COORDS}", unusable).replace("{CONTESTED}", contested)
+      .replace("{OUTSIDE_PANEL}", matched_outside_panel(con)))
     (ROOT / "docs" / "data_dictionary.md").write_text("\n".join(out))
     print(f"wrote docs/data_dictionary.md ({len(out)} lines)")
 

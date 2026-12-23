@@ -8,8 +8,9 @@
 -- 'Retired') and a `prevbikeid` chain. So a record's validity ends when the
 -- next record on the same segmentid begins. Where a Retired record has no
 -- successor, the end date is genuinely unknown and is flagged rather than
--- guessed -- 439 protected segments are Retired, and treating a removed lane
--- as permanently treated would attribute post-removal crashes to the lane.
+-- guessed. There are 439 retired protected route records; 134 distinct segments
+-- end with one that nothing later replaces. Treating a removed lane as
+-- permanently treated would attribute post-removal crashes to the lane.
 
 with versions as (
     select
@@ -93,9 +94,10 @@ treatment as (
         min(case when s.is_treated_facility then s.valid_from end)  as first_protected_date,
 
         -- What bike facility, if any, was in force on this segment in this
-        -- year. Matching conditions on this: a street that already had a
-        -- conventional lane is a far better counterfactual for a street that
-        -- got a protected one than a street DOT never striped at all.
+        -- year. Descriptive only: matching uses borough and prior injuries,
+        -- not this. A street that already had a conventional lane is a better
+        -- counterfactual than one DOT never striped, so it is a natural
+        -- variable to add.
         arg_max(coalesce(s.ft_facility, s.tf_facility), s.valid_from) filter (
             where s.valid_from <= make_date(sy.panel_year, 12, 31)
               and s.valid_to   >  make_date(sy.panel_year, 1, 1)
