@@ -17,9 +17,9 @@ the bytes, and the control totals prove it is the same answer.
   status=4 covers 1,253,944 of 6,208,848 study-window readings (20.2%).
   The full interval total matches the control total recorded on August 25, 2026.
   The status breakdown was verified against the source on September 3, 2026. It is not documented in the
-  data dictionary as of this writing. We keep status as a grouping key so the
-  downstream model can include or exclude it and the robustness grid can test
-  whether the choice matters, rather than baking one guess into the raw layer.
+  data dictionary as of this writing. We keep status as a grouping key so a
+  downstream model can include or exclude it. The published counter index
+  includes these readings, and it has not been recomputed without them.
 
   A dead counter reports 0, and 0 is also a legitimate count at 4am in
   February. A site reporting exactly zero across all 96 intervals of a day is
@@ -28,9 +28,9 @@ the bytes, and the control totals prove it is the same answer.
   Treating counter outages as zero ridership would inflate every per-rider
   injury rate computed from them.
 
-**The honest limit:** 41 counter sites. This cannot measure ridership on 4,357
-treated segments. It supports the descriptive citywide counter index used here. It does not
-measure or model individual corridor exposure. Year fixed effects already
+**The honest limit:** 41 counter sites. This cannot measure ridership on
+thousands of treated segments. It supports the descriptive citywide counter
+index used here. It does not measure or model individual corridor exposure. Year fixed effects already
 absorb the citywide index, so it cannot adjust differential ridership growth
 between treated and comparison corridors.
 

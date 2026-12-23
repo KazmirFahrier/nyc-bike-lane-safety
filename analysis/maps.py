@@ -1,9 +1,8 @@
 """Three maps of the protected lane program.
 
 Built by the pipeline rather than exported by hand from a desktop GIS, so they
-regenerate with the data and cannot drift from the numbers in the brief. A QGIS
-project file covering the same layers is written alongside them by
-scripts/write_qgis_project.py, for anyone who wants to explore interactively.
+regenerate with the data and cannot drift from the numbers in the brief. No QGIS
+project file is shipped; docs/gis.md lists the layers and the styling.
 
     1. The build-out    -- where protected lanes went in, and when
     2. The injuries     -- cyclist injury rate by corridor
@@ -208,8 +207,8 @@ def map_equity(boros, tracts, segs, log) -> None:
 
     _frame(ax, "The protected network is concentrated in Manhattan and inner Brooklyn",
            "Darker tracts are higher income. Those same areas are the densest and most "
-           "central, so a map cannot separate\nincome from centrality -- the per-resident and "
-           "timing comparisons in the brief hold geography constant and still\nfind a gap. "
+           "central, so this map cannot separate\nincome from centrality. The per-resident and "
+           "timing comparisons in the brief group areas by income,\nso they cannot either. "
            "Note too that the poorest fifth of tracts is not the worst served; the middle "
            "fifth is.")
     _source(fig, "Sources: NYC DOT Bike Routes (mzxg-pwib), ACS 2018-2022 5-year estimates, TIGER 2022 tracts.")

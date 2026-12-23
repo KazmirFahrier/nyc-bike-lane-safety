@@ -11,8 +11,9 @@ block. It installs on a corridor -- 1st Avenue from Houston to 34th. Estimating
 a per-block effect answers a question nobody asked and that no agency can act on.
 
 **Intersection assignment.** 92% of matched crashes sit within a foot of two
-or more centerlines, and 13.4% of those ties disagree about treatment. Most of
-that ambiguity is *within* a corridor: adjacent blocks of the same street with
+or more centerlines. For 13.4% of matched crashes the tie survives the street
+name check and the tied segments disagree about treatment. Most other
+ambiguity is *within* a corridor: adjacent blocks of the same street with
 the same lane. Aggregating makes it disappear rather than requiring it to be
 adjudicated.
 

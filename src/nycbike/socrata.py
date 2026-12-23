@@ -50,7 +50,7 @@ class PullReceipt:
     """The audit record for one dataset pull.
 
     Written next to the data as JSON. This is what makes the clean-room
-    reproduction on D15 checkable: same filter, same expected count, or the
+    reproduction checkable: same filter, same expected count, or the
     upstream data changed and we can say exactly how much.
     """
 
