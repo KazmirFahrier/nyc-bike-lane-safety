@@ -29,7 +29,7 @@ before the study window is treated as always-treated and dropped from the
 DiD -- it can be neither a clean control nor a clean switcher. We report the
 count rather than quietly filtering.
 
-**Retired segments matter.** 434 on-street protected segments are Retired.
+**Retired segments matter.** Some on-street protected segments are Retired.
 A corridor that gained a lane and later lost it is not "treated" for the
 whole panel. The dbt model `int_segment_treatment` reconstructs per-segment
 treatment history from the dated versions of each segment rather than assuming
