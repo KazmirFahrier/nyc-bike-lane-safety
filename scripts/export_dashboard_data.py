@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from nycbike import config
 from nycbike.equity_summary import timing_records
+from nycbike.source_facts import crash_quality
 
 OUT_WEB = ROOT / "docs" / "dashboard"
 OUT_TAB = ROOT / "data" / "tableau"
@@ -73,8 +74,6 @@ def main() -> None:
                 .groupby("first_protected_year").size().rename("corridors_treated"))
     yearly = yearly.merge(installs, left_on="panel_year", right_index=True, how="left")
     yearly["corridors_treated"] = yearly["corridors_treated"].fillna(0).astype(int)
-    yearly["injuries_per_ridership"] = (
-        yearly["injuries"] / yearly["ridership"] * 100).round(2)
 
     # --- equity quintiles, from the tract file --------------------------
     tr = pd.read_csv(ROOT / "analysis/output/equity_tracts.csv")
@@ -126,6 +125,12 @@ def main() -> None:
          "pct": round(p3, 1), "lo": round(l3, 1), "hi": round(h3, 1), "anchor": False},
     ]
 
+    # --- data quality, quoted on the caveats tab ------------------------
+    quality = crash_quality(config.DATA_RAW, config.DATA_INTERIM)
+    quality["undated_segments"] = con.execute(
+        "select count(distinct segmentid) from main.int_segment_treatment where has_undated_removal"
+    ).fetchone()[0]
+
     con.close()
 
     # --- write ----------------------------------------------------------
@@ -138,6 +143,7 @@ def main() -> None:
             "ridership_growth_pct": round(100 * (
                 yearly["ridership"].dropna().iloc[-1] / yearly["ridership"].dropna().iloc[0] - 1), 1),
         },
+        "quality": quality,
         "estimates": estimates,
         "yearly": yearly.replace({np.nan: None}).to_dict("records"),
         "equity": equity.to_dict("records"),

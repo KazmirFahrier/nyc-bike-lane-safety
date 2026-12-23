@@ -38,6 +38,38 @@ def source_facts(raw: Path) -> dict[str, str]:
     }
 
 
+def crash_quality(raw: Path, interim: Path) -> dict[str, float]:
+    """Geocoding and tie-break losses, computed from this run's crashes and QA counts.
+
+    The data dictionary and the dashboard both quote these.
+    """
+    import pandas as pd
+
+    from .spatial_join import NYC_BBOX
+
+    qa = pd.read_parquet(interim / "spatial_join_qa.parquet").iloc[0]
+    total, usable = int(qa["crashes_total"]), int(qa["geocoded_usable"])
+    matched, contested = int(qa["crashes_matched"]), int(qa["contested_treatment"])
+    df = pd.read_parquet(raw / "crashes_cyclist.parquet",
+                         columns=["crash_date", "latitude", "longitude"])
+    lat = pd.to_numeric(df["latitude"], errors="coerce")
+    lon = pd.to_numeric(df["longitude"], errors="coerce")
+    ok = lat.between(*NYC_BBOX["lat"]) & lon.between(*NYC_BBOX["lon"])
+    rate = 100 * ok.groupby(pd.to_datetime(df["crash_date"]).dt.year).mean()
+    return {
+        "crashes": total,
+        "unusable": total - usable,
+        "unusable_pct": round(100 * (total - usable) / total, 1),
+        "geocoded_min_pct": round(float(rate.min()), 1),
+        "geocoded_min_year": int(rate.idxmin()),
+        "geocoded_max_pct": round(float(rate.max()), 1),
+        "geocoded_max_year": int(rate.idxmax()),
+        "matched": matched,
+        "contested": contested,
+        "contested_pct": round(100 * contested / matched, 1),
+    }
+
+
 def sources_table(facts: dict[str, str]) -> str:
     return "\n".join([
         f"Live pulls on {facts['pull_date']} (UTC) reconciled:",

@@ -96,3 +96,25 @@ The corridor partition, treated counts and matched sample are unchanged. Library
 **The October corridor extract mixed two corridor builds.** Corridor ids number the stretches of a street. In the files committed on October 1, `analysis/output/equity_corridors.csv` had been computed against an earlier numbering than the final warehouse. The dashboard's corridor table and `data/tableau/corridors.csv` join the two by id, so 386 of the 2,146 corridors with demographics showed the income, share of people of color, poverty rate and length of a different stretch of the same street. The provision and timing tables are computed inside the equity file and were not affected; the regenerated values are identical. The regenerated outputs come from one build, and the publication validator now fails if the two files disagree on corridor size or injury total.
 
 **Checked by.** The hosted run passed 71 Python tests and 34 dbt data tests, matched the independent R implementation on all 77 group and time cells within 2.8 × 10⁻¹⁷, and matched the PostGIS partition on all 20,439 segments. The new validator check fails on the October files and passes on the regenerated ones.
+
+## Addendum, December 2026
+
+A reread of the published pages against the code found claims that the October correction had withdrawn and that were still on display, and several descriptions that did not match the code. **No estimate, interval or sample count changes.**
+
+**What was wrong on the dashboard.** The caveats tab still said that treatment timing "is selected on a transitory injury spike" and that the estimates "disagree in sign depending on the reference year". October withdrew both: the analysis does not establish why DOT chose a corridor, and the two reference years give estimates with the same sign. The tab was typed by hand, so regenerating the numbers did not touch it. It also gave three stale numbers.
+
+| Statement | Was | Now |
+|---|---:|---:|
+| Crashes that cannot be placed on a map | 7.5% | 7.4% |
+| Protected segments retired with no date for the removal | 439 | 134 |
+| Segments first given a protected lane during the study | 4,357 | 4,221 |
+
+The estimate chart used a fixed scale of −60% to +40%, set before the correction, so the widest interval (−79.9% to +6.9%) ran out of its track.
+
+**What was wrong elsewhere.** `docs/tableau.md` repeated the withdrawn claim. The note on `map_equity.png` said the income comparisons "hold geography constant"; they group areas by income and do not. `citywide_by_year.csv` carried injuries divided by the counter index, a ratio this record already rejects. `contested_crashes_excluded` was counted after the filter that removes those crashes, so it was zero on every row. The data dictionary said undocumented counter readings were never silently included; the counter index includes them. Several comments described robustness checks that were never run, or described the matching, reconciliation and tie-breaking inaccurately.
+
+**A loss that was not reported.** Of the 25,200 uncontested crashes matched to a bike route, some match an off-street path or a route record with no install date, and neither is in the panel. The panel holds 24,444 injuries and deaths and every crash has at least one, so at least 756 crashes leave at that step. The data dictionary now has a row for it, and the next warehouse build writes the exact count.
+
+**What changed.** The numbers on the caveats tab are read from the exported data, and the chart scale is computed from the intervals. The ratio is gone from the extract. The contested count is taken before the filter. The publication validator fails if the withdrawn wording returns or if the dashboard and the data dictionary quote different quality counts.
+
+**Checked by.** The warehouse was not rebuilt from live sources for this update. The dashboard was rebuilt from the November data. Its other values are unchanged. The changed SQL and export code were run on a small synthetic warehouse, where a new dbt test compares the contested count with the staged crashes. The map was not redrawn: only its note was replaced, using text rendering that reproduces the old note pixel for pixel.

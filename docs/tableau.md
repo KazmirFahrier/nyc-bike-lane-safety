@@ -1,8 +1,7 @@
 # Building the Tableau Public dashboard
 
 The interactive dashboard in `docs/dashboard/dashboard.html` is the working version and is
-self-contained. This document is for rebuilding it in Tableau Public, which several of the
-target postings ask for by name.
+self-contained. This document is for rebuilding it in Tableau Public.
 
 **Publishing to Tableau Public requires signing in to a Tableau account**, so that step is
 not automated here — the extracts below are shaped so the build is mechanical.
@@ -52,10 +51,11 @@ Matching the working dashboard:
 average — `SUM([injuries]) / SUM([n_segments] * [years])` — or Tableau will report nonsense
 at every level above the corridor.
 
-**Do not present any estimate as the effect of a protected lane.** The three specifications
-disagree in sign because treatment timing is selected on a transitory injury spike. The
-dashboard's framing — "three defensible methods, three different answers" — is the honest
-one and should survive the port.
+**Do not present any estimate as the effect of a protected lane.** The three rows in
+`estimates.csv` use different samples and comparisons, so their different signs show how much
+the result depends on those choices. They are not three measurements of one effect, and the
+design does not establish why DOT chose a corridor. The dashboard says this beside the
+estimates and in its caveats tab. Keep both notes in the port.
 
 ## October 2026 correction
 

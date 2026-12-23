@@ -42,6 +42,19 @@ def main() -> None:
         for estimate in data['estimates']:
             assert f"{estimate['pct']:+.1f}%" in text, (file, estimate)
         assert '55%' not in text and 'one part in a quadrillion' not in text
+    # Claims the October 2026 correction withdrew. They outlived it in text typed by
+    # hand in the dashboard template and the Tableau notes, which no build step rewrites.
+    for file in ['docs/dashboard/template.html', 'docs/dashboard/dashboard.html', 'docs/tableau.md']:
+        text = ' '.join((ROOT / file).read_text().split())
+        for claim in ['transitory injury spike', 'disagree in sign', 'three different answers']:
+            assert claim not in text, (file, claim)
+    # The caveats tab and the data dictionary quote the same quality counts.
+    dictionary = (ROOT / 'docs/data_dictionary.md').read_text()
+    q = data['quality']
+    for cell in [f"{q['unusable']:,} of {q['crashes']:,} ({q['unusable_pct']:.1f}%)",
+                 f"{q['contested']:,} of {q['matched']:,} matched ({q['contested_pct']:.1f}%)",
+                 f"date the removal | {q['undated_segments']:,} |"]:
+        assert cell in dictionary, cell
     robust = pd.read_csv(ROOT / 'analysis/output/robustness.csv')
     primary = robust[robust['sample'].eq('primary')].set_index('base')
     # The robustness table restates the headline rows; they must be the same numbers.

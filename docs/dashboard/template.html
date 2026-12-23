@@ -321,7 +321,12 @@ function renderKpis() {
       el("div", {class: "kpi__n"}, [n])]));
 }
 function renderEstimates() {
-  const LO = -60, HI = 40, pos = v => (100 * (v - LO) / (HI - LO)).toFixed(2) + "%";
+  // The scale has to hold the widest interval. A fixed range let the first bar
+  // run out of its track once the corrected intervals got wider.
+  const lo = Math.min(0, ...DATA.estimates.map(e => e.lo));
+  const hi = Math.max(0, ...DATA.estimates.map(e => e.hi));
+  const gap = 0.04 * (hi - lo), LO = lo - gap, HI = hi + gap;
+  const pos = v => (100 * (v - LO) / (HI - LO)).toFixed(2) + "%";
   const m = $("#estimates"); m.textContent = "";
   for (const e of DATA.estimates) {
     const track = el("div", {class: "est__t", role: "img",
@@ -432,21 +437,25 @@ function renderTable() {
 }
 
 /* ---------- caveats ---------- */
+const QA = DATA.quality;
+const segmentsTreated = DATA.corridors
+  .filter(c => c.first_protected_year >= DATA.meta.study_start && c.first_protected_year <= DATA.meta.study_end)
+  .reduce((a, c) => a + c.n_segments, 0);
 const CAVEATS = [
-  ["7.5% of crashes cannot be placed on a map",
-   "And the rate is not stable: 86.3% of 2016 records geocoded successfully against 94.8% in 2023. 217 records place the crash at latitude 0, in the Gulf of Guinea. Any year-over-year corridor comparison inherits that swing."],
+  [`${QA.unusable_pct.toFixed(1)}% of crashes cannot be placed on a map`,
+   `And the rate is not stable: ${QA.geocoded_min_pct.toFixed(1)}% of ${QA.geocoded_min_year} records geocoded successfully against ${QA.geocoded_max_pct.toFixed(1)}% in ${QA.geocoded_max_year}. 217 records place the crash at latitude 0, in the Gulf of Guinea. Any year-over-year corridor comparison inherits that swing.`],
   ["92% of crashes are equidistant from two or more streets",
-   "NYPD geocodes to the street centerline, and segments meet end-to-end at intersections. Ties are broken on the street NYPD independently reports; where the tied segments still disagree about treatment (3,911 crashes, 13.4%) the crash is excluded rather than assigned arbitrarily."],
+   `NYPD geocodes to the street centerline, and segments meet end-to-end at intersections. Ties are broken on the street NYPD independently reports; where the tied segments still disagree about treatment (${fmt(QA.contested)} crashes, ${QA.contested_pct.toFixed(1)}% of those matched) the crash is excluded rather than assigned arbitrarily.`],
   ["“Protected” in the route file means two different things",
    "5,220 records are on-street protected lanes; 3,215 are greenway and park paths carrying the identical label. Only the former are treated as treatment here — conflating them credits street redesign with greenway safety."],
   ["403 lanes claim install dates before 1990",
-   "1894, 1900, 1909 — inherited from the underlying street centerline rather than from any bike facility. A further 439 protected segments are retired with no recorded end date."],
+   `1894, 1900, 1909 — inherited from the underlying street centerline rather than from any bike facility. Separately, ${fmt(QA.undated_segments)} protected segments are retired with no later record to date the removal.`],
   ["Two bridge counters are double-counted",
    "The two Manhattan Bridge counters report identical daily totals on 2,338 days from the same coordinates; the Brooklyn Bridge has the same duplication. Summing all counters overstates the busiest crossings in the city."],
-  ["Ridership is modelled, not measured, at corridor level",
-   "The city has 41 automated counters and this study covers 4,357 treated segments. Corridor exposure is a citywide index, not a local count — the weakest link in the design."],
+  ["Ridership is not measured at corridor level",
+   `The city has 41 automated counters, and ${fmt(segmentsTreated)} street segments first got a protected lane during the study. The only ridership series is a citywide index, which cannot show how riding changed on any one street. This is the weakest link in the design.`],
   ["No estimate here is a causal effect",
-   "Treatment timing is selected on a transitory injury spike, so the effect cannot be separated from the mean reversion that follows. The three estimates disagree in sign depending on the reference year. Read them as a demonstration that the question is not identified, not as an answer."],
+   "Lanes are not placed at random and ridership on these streets is not measured. Changes before installation are consistent with lanes following a run of injuries, but they do not prove why DOT chose a corridor. The three estimates use different samples and comparisons, so their different signs show how much the result depends on those choices. They are not three measurements of one effect."],
 ];
 function renderCaveats() {
   const m = $("#caveats"); m.textContent = "";
